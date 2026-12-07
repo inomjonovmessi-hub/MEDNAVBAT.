@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Qabul saqlandi — MEDNAVBAT{% endblock %}
+{% block content %}
+<section class="container page-section narrow">
+  <div class="success-card medical-permit-card">
+    <div class="medical-permit-inner">
+      <header class="permit-header">
+        <div class="permit-brand">
+          <span class="permit-brand-mark" aria-hidden="true">+</span>
+          <span><strong>MEDNAVBAT</strong><small>RAQAMLI SOG‘LIQNI SAQLASH</small></span>
+        </div>
+        <span class="permit-seal" aria-label="Tasdiqlangan">✓</span>
+      </header>
+      <div class="permit-title">
+        <p class="eyebrow">ELEKTRON TIBBIY TALON</p>
+        <h1>Qabulga yozilganlik tasdig‘i</h1>
+        <p class="muted">Ushbu raqamli talon shifokor qabuli uchun broningizni tasdiqlaydi.</p>
+      </div>
+      <div class="queue-ticket">
+        <span>NAVBAT IDENTIFIKATORI</span>
+        <strong>{{ appointment.queue_id }}</strong>
+      </div>
+      <div class="qr-ticket">
+        <div class="qr-ticket-image">
+          <img src="data:image/png;base64,{{ qr_code }}" alt="Elektron tibbiy talon QR-kodi">
+        </div>
+        <div>
+          <strong>QR orqali tasdiqlash</strong>
+          <p>Registraturada QR-kodni ko‘rsating. Imzolangan kod talonning haqiqiyligini tekshiradi.</p>
+          <span>QR-kod telefon raqami yoki shikoyatni oshkor qilmaydi.</span>
+        </div>
+      </div>
+      <dl class="confirmation-details">
+        <div><dt>Shifokor</dt><dd>{{ doctor.full_name }}</dd></div>
+        <div><dt>Sana va vaqt</dt><dd>{{ appointment.appointment_date|date:"d.m.Y" }}, {{ appointment.appointment_time|time:"H:i" }}</dd></div>
+        <div><dt>Telefon</dt><dd>{{ appointment.phone }}</dd></div>
+      </dl>
+      <p class="permit-footnote">Talonni qabul kuni klinika registraturasida taqdim eting.</p>
+      <div class="button-row">
+        <a class="button button-primary" href="{% url 'patient_appointments' %}">Mening qabullarim</a>
+        <a class="button button-secondary" href="{% url 'home' %}">Bosh sahifa</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

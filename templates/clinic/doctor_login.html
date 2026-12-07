@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Shifokor kirishi — MEDNAVBAT{% endblock %}
+{% block content %}
+<section class="container page-section narrow">
+  <div class="form-card">
+    <p class="eyebrow">SHIFOKOR KABINETI</p>
+    <h1>Tizimga kirish</h1>
+    <p class="muted">Kabinet uchun klinika administratori bergan login va paroldan foydalaning.</p>
+    <form method="post" class="stack-form">
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="field-errors">{{ form.non_field_errors }}</div>{% endif %}
+      <div class="form-field"><label for="{{ form.username.id_for_label }}">Login</label>{{ form.username }}{{ form.username.errors }}</div>
+      <div class="form-field"><label for="{{ form.password.id_for_label }}">Parol</label>{{ form.password }}{{ form.password.errors }}</div>
+      <button class="button button-primary button-wide" type="submit">Kirish</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

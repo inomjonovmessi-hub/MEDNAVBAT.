@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Mening qabullarim — MEDNAVBAT{% endblock %}
+{% block content %}
+<section class="container page-section">
+  <div class="section-heading">
+    <div><p class="eyebrow">BEMOR KABINETI</p><h1>Mening qabullarim</h1></div>
+  </div>
+  <div class="appointment-list">
+    {% for appointment in appointments %}
+      <article class="appointment-card">
+        <div class="appointment-main">
+          <div class="appointment-title">
+            <div><span class="doctor-specialty">{{ appointment.doctor.specialty.name }}</span><h2>{{ appointment.doctor.full_name }}</h2></div>
+            <span class="status-badge status-{{ appointment.status }}">{{ appointment.get_status_display }}</span>
+          </div>
+          <p class="muted">{{ appointment.appointment_date|date:"d.m.Y" }} · {{ appointment.appointment_time|time:"H:i" }} · {{ appointment.doctor.clinic_name }}</p>
+          <p><strong>Navbat ID:</strong> {{ appointment.queue_id }}</p>
+          <p><strong>Shikoyat:</strong> {{ appointment.complaint }}</p>
+        </div>
+        {% if appointment.status == "new" or appointment.status == "confirmed" %}
+          <div class="appointment-actions">
+            <form method="post" action="{% url 'update_patient_appointment' appointment.pk %}" class="reschedule-form" data-slots-url="{% url 'available_slots' appointment.doctor.pk %}">
+              {% csrf_token %}
+              <label for="date-{{ appointment.pk }}">Boshqa vaqtga ko‘chirish</label>
+              <div class="form-row compact-row">
+                <input id="date-{{ appointment.pk }}" type="date" name="appointment_date" required>
+                <select name="appointment_time" required><option value="">Vaqtni tanlang</option></select>
+              </div>
+              <button class="button button-secondary button-small" type="submit" name="action" value="reschedule">Vaqtni o‘zgartirish</button>
+            </form>
+            <form method="post" action="{% url 'update_patient_appointment' appointment.pk %}">
+              {% csrf_token %}
+              <button class="text-danger" type="submit" name="action" value="cancel">Qabulni bekor qilish</button>
+            </form>
+          </div>
+        {% endif %}
+      </article>
+    {% empty %}
+      <div class="empty-state"><h3>Hozircha qabullar yo‘q</h3><p>Shifokor tanlab, qulay vaqtga navbat oling.</p><a class="button button-primary" href="{% url 'home' %}">Shifokor topish</a></div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

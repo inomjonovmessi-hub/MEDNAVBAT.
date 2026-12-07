@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Kirish — MEDNAVBAT{% endblock %}
+{% block content %}
+<section class="container page-section narrow">
+  <div class="form-card auth-card">
+    <p class="eyebrow">BEMOR KABINETI</p>
+    <h1>Tizimga kirish</h1>
+    <p class="muted">Telefon raqamingiz va parolingizni kiriting.</p>
+    <form method="post" class="stack-form">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+      {% if form.non_field_errors %}<div class="field-errors">{{ form.non_field_errors }}</div>{% endif %}
+      {% for field in form %}
+        <div class="form-field">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}<ul class="errorlist">{% for error in field.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+        </div>
+      {% endfor %}
+      <button class="button button-primary button-wide" type="submit">Kirish</button>
+    </form>
+    <p class="auth-switch">Hisobingiz yo‘qmi? <a href="{% url 'patient_register' %}">Ro‘yxatdan o‘tish</a></p>
+  </div>
+</section>
+{% endblock %}

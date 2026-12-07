@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Elektron talon tekshiruvi — MEDNAVBAT{% endblock %}
+{% block content %}
+<section class="container page-section narrow">
+  <div class="success-card ticket-verification">
+    {% if appointment.status == "cancelled" %}
+      <div class="ticket-state-icon ticket-state-cancelled" aria-hidden="true">!</div>
+      <p class="eyebrow">TALON HOLATI</p>
+      <h1>Qabul bekor qilingan</h1>
+      <p class="muted">Ushbu QR-talon bilan qabulga kirish tasdiqlanmaydi.</p>
+    {% else %}
+      <div class="ticket-state-icon" aria-hidden="true">✓</div>
+      <p class="eyebrow">ELEKTRON TALON TASDIQLANDI</p>
+      <h1>Navbat ma’lumoti haqiqiy</h1>
+      <p class="muted">Klinika xodimi ushbu ma’lumotni qabul jadvali bilan solishtirishi mumkin.</p>
+    {% endif %}
+    <div class="queue-ticket"><span>NAVBAT ID</span><strong>{{ appointment.queue_id }}</strong></div>
+    <dl class="confirmation-details">
+      <div><dt>Shifokor</dt><dd>{{ appointment.doctor.full_name }}</dd></div>
+      <div><dt>Mutaxassislik</dt><dd>{{ appointment.doctor.specialty.name }}</dd></div>
+      <div><dt>Klinika</dt><dd>{{ appointment.doctor.clinic_name }}</dd></div>
+      <div><dt>Sana va vaqt</dt><dd>{{ appointment.appointment_date|date:"d.m.Y" }}, {{ appointment.appointment_time|time:"H:i" }}</dd></div>
+      <div><dt>Holati</dt><dd>{{ appointment.get_status_display }}</dd></div>
+    </dl>
+    <p class="ticket-privacy">Bemorning telefon raqami va shikoyati ushbu tekshiruv sahifasida ko‘rsatilmaydi.</p>
+  </div>
+</section>
+{% endblock %}

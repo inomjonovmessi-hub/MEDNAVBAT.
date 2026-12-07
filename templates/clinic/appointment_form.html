@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Qabulga yozilish — {{ doctor.full_name }}{% endblock %}
+{% block content %}
+<section class="container page-section narrow">
+  <a class="back-link" href="{% url 'home' %}">← Shifokorlarga qaytish</a>
+  <div class="form-card">
+    <p class="eyebrow">ONLAYN NAVBAT</p>
+    <h1>Qabulga yozilish</h1>
+    <div class="selected-doctor">
+      <div class="doctor-mini-mark" aria-hidden="true">+</div>
+      <div><strong>{{ doctor.full_name }}</strong><span>{{ doctor.specialty.name }} · {{ doctor.clinic_name }}</span></div>
+    </div>
+    <form method="post" class="stack-form" data-slots-url="{% url 'available_slots' doctor.pk %}">
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="field-errors">{{ form.non_field_errors }}</div>{% endif %}
+      <div class="form-field">
+        <label for="{{ form.patient_name.id_for_label }}">Ism-familiya</label>
+        {{ form.patient_name }}{{ form.patient_name.errors }}
+      </div>
+      <div class="form-field">
+        <label for="{{ form.phone.id_for_label }}">Telefon raqami</label>
+        {{ form.phone }}{{ form.phone.errors }}
+      </div>
+      <div class="form-field">
+        <label for="{{ form.complaint.id_for_label }}">Shikoyat yoki og‘riq tavsifi</label>
+        {{ form.complaint }}{{ form.complaint.errors }}
+      </div>
+      <div class="form-row">
+        <div class="form-field">
+          <label for="{{ form.appointment_date.id_for_label }}">Qabul sanasi</label>
+          {{ form.appointment_date }}{{ form.appointment_date.errors }}
+        </div>
+        <div class="form-field">
+          <label for="{{ form.appointment_time.id_for_label }}">Bo‘sh vaqt</label>
+          {{ form.appointment_time }}{{ form.appointment_time.errors }}
+        </div>
+      </div>
+      <p class="form-hint slot-hint" aria-live="polite">Sanani tanlang — bo‘sh vaqtlar ko‘rsatiladi.</p>
+      <button class="button button-primary button-wide" type="submit">Navbatni tasdiqlash</button>
+      <p class="privacy-note">Yuborish orqali ma’lumotlaringizni qabulni tashkil etish maqsadida qayta ishlashga rozilik bildirasiz.</p>
+    </form>
+  </div>
+</section>
+{% endblock %}

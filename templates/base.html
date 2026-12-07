@@ -1,0 +1,64 @@
+{% load static %}
+<!doctype html>
+<html lang="uz" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070D0E">
+  <title>{% block title %}MEDNAVBAT — onlayn shifokor qabuli{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'clinic/css/style.css' %}">
+</head>
+<body>
+  <div class="cursor-glow" aria-hidden="true"></div>
+  <div class="emergency-banner">
+    Shoshilinch holatlarda navbat kutmasdan 103 tez tibbiy yordamga murojaat qiling!
+  </div>
+  <header class="site-header">
+    <div class="container header-content">
+      <a class="brand" href="{% url 'home' %}" aria-label="MEDNAVBAT bosh sahifa">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" focusable="false"><path d="M18 29S5 21.1 5 13.3a7 7 0 0 1 13-3.5 7 7 0 0 1 13 3.5C31 21.1 18 29 18 29Z"/><path d="M8.5 18h6l2-4 3.3 8 2.2-4H28"/></svg>
+        </span>
+        <span>MED<span class="brand-accent">NAVBAT</span></span>
+      </a>
+      <nav class="main-nav" aria-label="Asosiy menyu">
+        <a href="{% url 'home' %}">Shifokorlar</a>
+        <a href="{% url 'patient_appointments' %}">Mening qabullarim</a>
+        <a href="{% url 'doctor_login' %}">Shifokorlar uchun</a>
+      </nav>
+      <div class="header-actions">
+        {% if user.is_authenticated %}
+          <span class="header-user"><span class="verified-mark" aria-hidden="true">✓</span>{% if user.get_full_name %}{{ user.get_full_name }}{% else %}{{ user.username }}{% endif %}</span>
+          <form method="post" action="{% url 'patient_logout' %}">
+            {% csrf_token %}
+            <button class="header-auth-link" type="submit">Chiqish</button>
+          </form>
+        {% else %}
+          <a class="header-auth-link" href="{% url 'patient_login' %}">Kirish</a>
+          <a class="button button-primary header-register" href="{% url 'patient_register' %}">Ro‘yxatdan o‘tish</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <main>
+    {% if messages %}
+      <div class="container messages" aria-live="polite">
+        {% for message in messages %}
+          <div class="message message-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-content">
+      <span>MEDNAVBAT · Sog‘lig‘ingiz uchun qulay qadam</span>
+      <span>Shoshilinch holatlarda 103 ga qo‘ng‘iroq qiling.</span>
+    </div>
+  </footer>
+  <script src="{% static 'clinic/js/app.js' %}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

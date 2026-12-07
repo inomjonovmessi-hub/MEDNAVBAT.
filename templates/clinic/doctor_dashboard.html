@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Shifokor kabineti — MEDNAVBAT{% endblock %}
+{% block content %}
+<section class="container page-section">
+  <div class="dashboard-heading">
+    <div><p class="eyebrow">{{ doctor.specialty.name }}</p><h1>{{ doctor.full_name }}</h1><p class="muted">Sizga yozilgan qabullar</p></div>
+    <form method="post" action="{% url 'doctor_logout' %}">{% csrf_token %}<button class="button button-secondary" type="submit">Chiqish</button></form>
+  </div>
+  <div class="appointment-list">
+    {% for appointment in appointments %}
+      <article class="appointment-card">
+        <div class="appointment-title">
+          <div><span class="doctor-specialty">{{ appointment.queue_id }}</span><h2>{{ appointment.patient_name }}</h2></div>
+          <span class="status-badge status-{{ appointment.status }}">{{ appointment.get_status_display }}</span>
+        </div>
+        <div class="patient-detail-grid">
+          <p><strong>Telefon:</strong> <a href="tel:{{ appointment.phone }}">{{ appointment.phone }}</a></p>
+          <p><strong>Qabul:</strong> {{ appointment.appointment_date|date:"d.m.Y" }}, {{ appointment.appointment_time|time:"H:i" }}</p>
+        </div>
+        <p><strong>Shikoyati:</strong> {{ appointment.complaint }}</p>
+        {% if appointment.status == "new" or appointment.status == "confirmed" or appointment.status == "in_progress" %}
+          <div class="button-row">
+            {% if appointment.status == "new" %}
+              <form method="post" action="{% url 'update_doctor_appointment' appointment.pk %}">{% csrf_token %}<button class="button button-primary button-small" name="action" value="confirm">Tasdiqlash</button></form>
+            {% endif %}
+            {% if appointment.status == "confirmed" %}
+              <form method="post" action="{% url 'update_doctor_appointment' appointment.pk %}">{% csrf_token %}<button class="button button-primary button-small" name="action" value="start">Qabulni boshlash</button></form>
+            {% endif %}
+            {% if appointment.status == "in_progress" %}
+              <form method="post" action="{% url 'update_doctor_appointment' appointment.pk %}">{% csrf_token %}<button class="button button-secondary button-small" name="action" value="complete">Yakunlash</button></form>
+            {% endif %}
+          </div>
+        {% endif %}
+      </article>
+    {% empty %}
+      <div class="empty-state"><h3>Hozircha qabullar yo‘q</h3><p>Yangi yozuvlar shu sahifada ko‘rinadi.</p></div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

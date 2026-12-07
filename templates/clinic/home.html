@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+{% block title %}MEDNAVBAT — Andijon raqamli tibbiy xizmatlar portali{% endblock %}
+{% block content %}
+<section class="hero hero-enterprise">
+  <div class="hero-photo hero-photo-one" aria-hidden="true"></div>
+  <div class="hero-shade" aria-hidden="true"></div>
+  <div class="container hero-content">
+    <div class="hero-intro">
+      <div class="hero-kicker"><span class="hero-kicker-dot"></span> ANDIJON VILOYATI · RAQAMLI SOG‘LIQNI SAQLASH</div>
+      <h1>Tibbiy yordamga<br><span>yangi va qulay</span><br>yo‘l.</h1>
+      <p class="hero-description">Hududingizdagi malakali shifokorni toping, qabul vaqtini oldindan tanlang va navbatingizni raqamli boshqaring.</p>
+      <div class="hero-trust"><span class="trust-check">✓</span> Hududiy klinikalar <i></i> Shaffof navbat <i></i> Qulay xizmat</div>
+    </div>
+
+    <form class="search-panel search-glass" method="get" action="{% url 'home' %}">
+      <div class="search-panel-heading">
+        <div class="search-panel-icon" aria-hidden="true">⌕</div>
+        <div><p class="search-panel-overline">SIZGA KERAKLI YORDAM</p><h2>Shifokor toping</h2></div>
+      </div>
+      <label for="complaint">Shikoyatingiz yoki mutaxassislik</label>
+      <div class="search-row">
+        <input id="complaint" name="q" value="{{ query }}" placeholder="Masalan: boshim og‘riyapti" autocomplete="off">
+        <button class="button button-primary search-submit" type="submit">Izlash <span aria-hidden="true">→</span></button>
+      </div>
+      <div class="quick-searches" aria-label="Tezkor shikoyat qidiruvlari">
+        <span class="quick-search-label">Tezkor qidiruv:</span>
+        <button class="quick-search-chip" type="button" data-search-query="Yuragim sanchyapti">Yuragim sanchyapti</button>
+        <button class="quick-search-chip" type="button" data-search-query="Boshim og‘riyapti">Boshim og‘riyapti</button>
+        <button class="quick-search-chip" type="button" data-search-query="Tish og‘rig‘i">Tish og‘rig‘i</button>
+      </div>
+      <div class="filter-row">
+        <label class="filter-control"><span>Hudud</span>
+          <select name="region" aria-label="Hududni tanlang">
+            <option value="">Barcha hududlar</option>
+            {% for value, label in regions %}
+              <option value="{{ value }}" {% if selected_region == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label class="filter-control"><span>Klinika turi</span>
+          <select name="clinic_type" aria-label="Klinika turini tanlang">
+            <option value="">Barcha klinikalar</option>
+            {% for value, label in clinic_types %}
+              <option value="{{ value }}" {% if selected_clinic_type == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </label>
+      </div>
+      <p class="search-disclaimer">Tavsiya shikoyat kalit so‘zlari asosida beriladi, tashxis o‘rnini bosmaydi.</p>
+    </form>
+
+    <section class="doctor-marquee" aria-labelledby="doctor-marquee-title">
+      <div class="marquee-heading">
+        <div>
+          <p class="marquee-kicker">TIBBIYOT TARIXI VA BUGUNI</p>
+          <h2 id="doctor-marquee-title">Shifokorlikka ilhom bergan siymolar</h2>
+        </div>
+        <span class="marquee-direction"><span aria-hidden="true">←</span> ILHOM GALEREYASI</span>
+      </div>
+      <div class="marquee-window">
+        <div class="marquee-track">
+          <div class="marquee-group">
+            {% for person in famous_doctors %}
+              <article class="legend-card">
+                <img src="{{ person.image }}" alt="{{ person.image_alt }}" loading="lazy" decoding="async">
+                <div class="legend-copy">
+                  <span class="legend-years">{{ person.years }}</span>
+                  <h3>{{ person.name }}</h3>
+                  <p class="legend-field">{{ person.field }}</p>
+                </div>
+                <blockquote>“{{ person.thought }}”</blockquote>
+                <a class="legend-credit" href="{{ person.source }}" target="_blank" rel="noopener noreferrer">{{ person.credit }}</a>
+                <span class="legend-credit-note">Ilhomlantiruvchi tahririy fikr · so‘zma-so‘z iqtibos emas</span>
+              </article>
+            {% endfor %}
+          </div>
+          <div class="marquee-group" aria-hidden="true">
+            {% for person in famous_doctors %}
+              <article class="legend-card">
+                <img src="{{ person.image }}" alt="" loading="lazy" decoding="async">
+                <div class="legend-copy">
+                  <span class="legend-years">{{ person.years }}</span>
+                  <h3>{{ person.name }}</h3>
+                  <p class="legend-field">{{ person.field }}</p>
+                </div>
+                <blockquote>“{{ person.thought }}”</blockquote>
+                <span class="legend-credit">{{ person.credit }}</span>
+                <span class="legend-credit-note">Ilhomlantiruvchi tahririy fikr</span>
+              </article>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+      <p class="marquee-source-note">Tarixiy tasvirlar Wikimedia Commons manbalaridan. Rasm manbasi va litsenziyasi har bir kartochkada keltirilgan.</p>
+    </section>
+  </div>
+  <a class="hero-scroll" href="#services" aria-label="Sahifadagi xizmatlarni ko‘rish"><span></span></a>
+</section>
+
+<section class="container section-block specialty-section" id="services">
+  <div class="section-heading">
+    <div><p class="eyebrow">BIRINCHI QADAM</p><h2>Mutaxassislik bo‘yicha tanlang</h2></div>
+    {% if query or selected_specialty or selected_region or selected_clinic_type %}
+      <a class="text-link" href="{% url 'home' %}">Filtrlarni tozalash</a>
+    {% endif %}
+  </div>
+  <div class="specialty-list">
+    {% for specialty in specialties %}
+      <a class="specialty-chip {% if selected_specialty == specialty.pk|stringformat:'s' %}is-selected{% endif %}"
+         href="{% url 'home' %}?specialty={{ specialty.pk }}{% if selected_region %}&region={{ selected_region|urlencode }}{% endif %}{% if selected_clinic_type %}&clinic_type={{ selected_clinic_type }}{% endif %}">
+        <span class="specialty-dot" aria-hidden="true"></span>{{ specialty.name }}<span class="chip-arrow" aria-hidden="true">↗</span>
+      </a>
+    {% empty %}
+      <p class="muted">Mutaxassisliklar hozircha qo‘shilmagan.</p>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="process-section">
+  <div class="container section-block">
+    <div class="section-heading process-heading">
+      <div><p class="eyebrow">SODDA VA TUSHUNARLI</p><h2>Qabulga yozilish — 4 qadamda</h2></div>
+      <p class="section-lead">Kerakli yordamni topishdan klinikaga borishgacha — barchasi bir joyda.</p>
+    </div>
+    <div class="process-grid">
+      <article class="process-step">
+        <span class="step-number">01</span>
+        <div class="step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5 8 8 0 0 1-3.5-.8L4 20l1.8-4.1A7.4 7.4 0 0 1 4.5 12 7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11h8M8 14h5"/></svg></div>
+        <h3>Murojaatingizni yozing</h3><p>Shikoyat yoki kerakli mutaxassislikni kiriting.</p>
+      </article>
+      <article class="process-step">
+        <span class="step-number">02</span>
+        <div class="step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m16 16 4 4M8 11h5M10.5 8.5v5"/></svg></div>
+        <h3>Aqlli tavsiyani oling</h3><p>Kalit so‘zlar bo‘yicha mos mutaxassis va hududni ko‘ring.</p>
+      </article>
+      <article class="process-step">
+        <span class="step-number">03</span>
+        <div class="step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="15" rx="2"/><path d="M8 3.5v4M16 3.5v4M4 10h16M8 14h3M8 17h6"/></svg></div>
+        <h3>Vaqtni band qiling</h3><p>Bo‘sh qabul vaqtini tanlab, elektron talon oling.</p>
+      </article>
+      <article class="process-step">
+        <span class="step-number">04</span>
+        <div class="step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z"/><circle cx="12" cy="9" r="2.2"/><path d="m9.5 15 1.5 1.5 3.5-3.5"/></svg></div>
+        <h3>Klinikaga tayyor boring</h3><p>QR-talonni ko‘rsating va navbatingiz bo‘yicha qabulga kiring.</p>
+      </article>
+    </div>
+    <p class="process-note">Shikoyat bo‘yicha tavsiya yo‘naltiruvchi xarakterga ega; tashxisni shifokor belgilaydi.</p>
+  </div>
+</section>
+
+<section class="container live-section">
+  <div class="live-queue-card" data-live-queue-url="{% url 'live_queue' %}">
+    <div class="live-copy">
+      <div class="live-title-line"><span class="live-pulse"></span><span>LIVE QUEUE MONITOR</span><span class="live-tag">JONLI</span></div>
+      <h2>Klinikadagi navbat holati</h2>
+      <p>Bugungi qabul jadvalidan olingan yangilanib turuvchi ma’lumot.</p>
+      <span class="live-updated">Oxirgi yangilanish: <time id="queue-updated">{{ live_queue.updated_at }}</time></span>
+    </div>
+    <div class="queue-status-grid">
+      <div class="queue-status">
+        <span class="queue-status-label">HOZIR QABULDA</span>
+        <strong id="queue-current">{% if live_queue.current %}{{ live_queue.current.queue_id }}{% else %}—{% endif %}</strong>
+        <span id="queue-current-doctor">{% if live_queue.current %}{{ live_queue.current.doctor.full_name }}{% else %}Hozir qabulda bemor yo‘q{% endif %}</span>
+      </div>
+      <div class="queue-status queue-status-next">
+        <span class="queue-status-label">KEYINGI NAVBAT</span>
+        <strong id="queue-next">{% if live_queue.next %}{{ live_queue.next.queue_id }}{% else %}—{% endif %}</strong>
+        <span id="queue-next-doctor">{% if live_queue.next %}{{ live_queue.next.doctor.full_name }} · {{ live_queue.next.appointment_time|time:"H:i" }}{% else %}Bugun navbat kutilmayapti{% endif %}</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container section-block doctors-section">
+  <div class="section-heading">
+    <div><p class="eyebrow">{% if query %}SIZNING SO‘ROVINGIZGA MOS{% else %}HUDUDINGIZDAGI MUTAXASSISLAR{% endif %}</p><h2>Shifokorlar va klinikalar</h2></div>
+    <span class="result-count">{{ doctors|length }} nafar mutaxassis</span>
+  </div>
+  <div class="doctor-grid">
+    {% for doctor in doctors %}
+      <article class="doctor-card doctor-card-premium">
+        <div class="doctor-card-top">
+          {% if doctor.photo %}
+            <img class="doctor-photo doctor-photo-premium" src="{{ doctor.photo.url }}" alt="{{ doctor.full_name }}">
+          {% else %}
+            <img class="doctor-photo doctor-photo-premium" src="https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&amp;fit=crop&amp;w=240&amp;h=240&amp;q=85" alt="{{ doctor.full_name }} uchun namunaviy shifokor surati" loading="lazy">
+          {% endif %}
+          <div class="doctor-identity">
+            <span class="doctor-specialty">{{ doctor.specialty.name }}</span>
+            <h3>{{ doctor.full_name }}</h3>
+            {% if doctor.qualification %}<p class="muted small">{{ doctor.qualification }}</p>{% endif %}
+            <div class="doctor-rating"><span aria-label="5 yulduzdan">{{ doctor.rating|floatformat:1 }}</span><span class="rating-stars" aria-hidden="true">★★★★★</span><span class="rating-count">({{ doctor.patients_seen }} bemor)</span></div>
+          </div>
+          <span class="clinic-type-badge">{{ doctor.get_clinic_type_display }}</span>
+        </div>
+        <div class="doctor-meta-grid">
+          <div><span class="meta-label">TAJRIBA</span><strong>{{ doctor.experience_years }} yil</strong></div>
+          <div><span class="meta-label">ISH VAQTI</span><strong>{{ doctor.work_hours }}</strong></div>
+          <div><span class="meta-label">HUDUD</span><strong>{{ doctor.region }}</strong></div>
+          <div><span class="meta-label">QABUL KUNLARI</span><strong>{{ doctor.working_days }}</strong></div>
+        </div>
+        <div class="clinic-location">
+          <span class="location-mark" aria-hidden="true">⌖</span>
+          <div><strong>{{ doctor.clinic_name }}</strong><span>{{ doctor.clinic_address }}</span></div>
+        </div>
+        <div class="doctor-card-bottom">
+          <div class="doctor-price"><span>Qabul narxi</span><strong>{{ doctor.consultation_price|floatformat:0 }} so‘m</strong></div>
+          <div class="doctor-actions">
+            <a class="button button-map" href="https://www.google.com/maps/search/?api=1&amp;query={{ doctor.clinic_address|urlencode }}" target="_blank" rel="noopener noreferrer">Xaritada ko‘rish <span aria-hidden="true">↗</span></a>
+            <a class="button button-primary button-small" href="{% url 'book_appointment' doctor.pk %}">Qabulga yozilish</a>
+          </div>
+        </div>
+      </article>
+    {% empty %}
+      <div class="empty-state">
+        <div class="empty-icon" aria-hidden="true">⌕</div>
+        <h3>{% if query %}Mos shifokor topilmadi{% else %}Bu hududda hozircha faol shifokor yo‘q{% endif %}</h3>
+        <p>{% if query %}Boshqa so‘z bilan qidiring yoki hudud filtrini o‘zgartiring.{% else %}Hudud yoki klinika turini o‘zgartirib ko‘ring.{% endif %}</p>
+        <a class="button button-secondary" href="{% url 'home' %}">Filtrlarni tozalash</a>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
