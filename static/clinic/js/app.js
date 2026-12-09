@@ -40,20 +40,20 @@
     );
     var videoPlaylist = [
       {
-        src: "https://videos.pexels.com/video-files/6130022/6130022-hd_1920_1080_30fps.mp4",
-        poster: "https://images.pexels.com/videos/6130022/pexels-photo-6130022.jpeg?auto=compress&cs=tinysrgb&w=1920"
+        src: "https://videos.pexels.com/video-files/7088463/7088463-hd_1920_1080_25fps.mp4",
+        poster: "https://images.pexels.com/videos/7088463/pexels-photo-7088463.jpeg?auto=compress&cs=tinysrgb&w=1920"
       },
       {
-        src: "https://videos.pexels.com/video-files/6130021/6130021-hd_1920_1080_30fps.mp4",
-        poster: "https://images.pexels.com/videos/6130021/pexels-photo-6130021.jpeg?auto=compress&cs=tinysrgb&w=1920"
+        src: "https://videos.pexels.com/video-files/7088476/7088476-hd_1920_1080_25fps.mp4",
+        poster: "https://images.pexels.com/videos/7088476/pexels-photo-7088476.jpeg?auto=compress&cs=tinysrgb&w=1920"
       },
       {
-        src: "https://videos.pexels.com/video-files/6130024/6130024-hd_1920_1080_30fps.mp4",
-        poster: "https://images.pexels.com/videos/6130024/pexels-photo-6130024.jpeg?auto=compress&cs=tinysrgb&w=1920"
+        src: "https://videos.pexels.com/video-files/8381327/8381327-hd_1920_1080_25fps.mp4",
+        poster: "https://images.pexels.com/videos/8381327/pexels-photo-8381327.jpeg?auto=compress&cs=tinysrgb&w=1920"
       },
       {
-        src: "https://videos.pexels.com/video-files/6130025/6130025-hd_1920_1080_30fps.mp4",
-        poster: "https://images.pexels.com/videos/6130025/pexels-photo-6130025.jpeg?auto=compress&cs=tinysrgb&w=1920"
+        src: "https://videos.pexels.com/video-files/8381316/8381316-hd_1920_1080_25fps.mp4",
+        poster: "https://images.pexels.com/videos/8381316/pexels-photo-8381316.jpeg?auto=compress&cs=tinysrgb&w=1920"
       }
     ];
     var activeBufferIndex = 0;
@@ -251,6 +251,53 @@
       card.style.removeProperty("--tilt-y");
     });
   });
+
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    var revealTargets = document.querySelectorAll(
+      ".popular-specialties, .popular-specialty-card, .symptom-results, .first-aid-card, " +
+      ".recommended-doctor-card, .remedy-preview-card, .process-step, .live-queue-card, " +
+      ".digital-bento-card, .specialty-card, .doctor-card-premium"
+    );
+    if ("IntersectionObserver" in window) {
+      var revealObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("is-revealed");
+          revealObserver.unobserve(entry.target);
+        });
+      }, {threshold: 0.12, rootMargin: "0px 0px -24px 0px"});
+      Array.prototype.forEach.call(revealTargets, function (target, index) {
+        target.classList.add("motion-reveal");
+        target.style.setProperty("--reveal-delay", Math.min(index % 8, 5) * 70 + "ms");
+        revealObserver.observe(target);
+      });
+    }
+
+    if (window.matchMedia("(pointer: fine)").matches) {
+      document.querySelectorAll(".remedy-preview-card, .process-step").forEach(function (card) {
+        card.addEventListener("pointermove", function (event) {
+          var bounds = card.getBoundingClientRect();
+          var horizontal = (event.clientX - bounds.left) / bounds.width;
+          var vertical = (event.clientY - bounds.top) / bounds.height;
+          card.style.setProperty("--tilt-x", ((0.5 - vertical) * 5).toFixed(2) + "deg");
+          card.style.setProperty("--tilt-y", ((horizontal - 0.5) * 6).toFixed(2) + "deg");
+        });
+        card.addEventListener("pointerleave", function () {
+          card.style.removeProperty("--tilt-x");
+          card.style.removeProperty("--tilt-y");
+        });
+      });
+    }
+  }
+
+  var siteHeader = document.querySelector("[data-site-header]");
+  if (siteHeader) {
+    var updateHeader = function () {
+      siteHeader.classList.toggle("is-scrolled", window.scrollY > 24);
+    };
+    updateHeader();
+    window.addEventListener("scroll", updateHeader, {passive: true});
+  }
 
   document.querySelectorAll("[data-doctor-schedule]").forEach(function (widget) {
     var dateButtons = Array.prototype.slice.call(widget.querySelectorAll("[data-schedule-date]"));
