@@ -38,6 +38,70 @@ class Specialty(models.Model):
         return [word.strip().casefold() for word in self.keywords.split(",") if word.strip()]
 
 
+class Remedy(models.Model):
+    class ContentType(models.TextChoices):
+        FIRST_AID = "first_aid", "Umumiy birinchi yordam"
+        MEDICATION_REFERENCE = "medication_reference", "Dori ma'lumoti (saytda tavsiya qilinmaydi)"
+
+    class Severity(models.TextChoices):
+        LOW = "low", "Past"
+        MODERATE = "moderate", "O'rta"
+        HIGH = "high", "Yuqori e'tibor"
+
+    name = models.CharField("Malham yoki yordam nomi", max_length=150)
+    content_type = models.CharField(
+        "Ma'lumot turi",
+        max_length=24,
+        choices=ContentType.choices,
+        default=ContentType.MEDICATION_REFERENCE,
+        help_text="Dori ma'lumotlari shikoyat qidiruvida yoki ommaviy katalogda ko'rsatilmaydi.",
+    )
+    symptom_keywords = models.TextField(
+        "Shikoyat kalit so'zlari",
+        help_text="Vergul bilan ajrating. Dori tavsiyasi emas, umumiy ma'lumot uchun ishlatiladi.",
+    )
+    specialty = models.ForeignKey(
+        Specialty,
+        on_delete=models.PROTECT,
+        related_name="remedies",
+        verbose_name="Bog'langan mutaxassislik",
+    )
+    usage_guide = models.TextField(
+        "Umumiy yordam ma'lumoti",
+        help_text="Dori dozasi yoki shaxsiy davolash rejasini kiritmang.",
+    )
+    action_steps = models.TextField(
+        "1-2-3 umumiy harakatlar",
+        blank=True,
+        help_text="Har bir qadamni yangi satrda yozing. Shoshilinch yordam belgilarini albatta kiriting.",
+    )
+    severity = models.CharField(
+        "E'tibor darajasi",
+        max_length=10,
+        choices=Severity.choices,
+        default=Severity.MODERATE,
+    )
+    warning = models.TextField(
+        "Ogohlantirish",
+        help_text="Bemorni mutaxassis bilan maslahatlashishga yo'naltiring.",
+    )
+
+    class Meta:
+        ordering = ["name"]
+        verbose_name = "Yordam yoki dori ma'lumoti"
+        verbose_name_plural = "Yordam va dori ma'lumotlari"
+
+    def __str__(self):
+        return self.name
+
+    def symptom_keyword_list(self):
+        return [word.strip().casefold() for word in self.symptom_keywords.split(",") if word.strip()]
+
+    @property
+    def action_step_list(self):
+        return [step.strip() for step in self.action_steps.splitlines() if step.strip()]
+
+
 class Doctor(models.Model):
     class ClinicType(models.TextChoices):
         PUBLIC = "public", "Davlat shifoxonasi"
@@ -76,6 +140,10 @@ class Doctor(models.Model):
     )
     clinic_name = models.CharField("Klinika nomi", max_length=150)
     clinic_address = models.CharField("Klinika manzili", max_length=255)
+    clinic_phone = models.CharField("Klinika telefoni", max_length=30, blank=True)
+    consultation_languages = models.CharField(
+        "Qabul tillari", max_length=100, default="O‘zbek, Rus"
+    )
     region = models.CharField(
         "Hudud", max_length=80, choices=REGION_CHOICES, default="Andijon shahri"
     )

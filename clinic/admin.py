@@ -1,12 +1,21 @@
 from django.contrib import admin
 
-from .models import Appointment, Doctor, Specialty
+from .models import Appointment, Doctor, Remedy, Specialty
 
 
 @admin.register(Specialty)
 class SpecialtyAdmin(admin.ModelAdmin):
     list_display = ("name", "description")
     search_fields = ("name", "description", "keywords")
+    ordering = ("name",)
+
+
+@admin.register(Remedy)
+class RemedyAdmin(admin.ModelAdmin):
+    list_display = ("name", "content_type", "specialty", "severity")
+    list_filter = ("content_type", "specialty")
+    search_fields = ("name", "symptom_keywords", "specialty__name", "usage_guide")
+    list_select_related = ("specialty",)
     ordering = ("name",)
 
 
@@ -21,12 +30,20 @@ class DoctorAdmin(admin.ModelAdmin):
         "patients_seen",
         "work_hours",
         "clinic_name",
+        "clinic_phone",
         "region",
         "clinic_type",
         "is_active",
     )
     list_filter = ("specialty", "is_active", "working_days", "region", "clinic_type")
-    search_fields = ("full_name", "specialty__name", "clinic_name", "clinic_address", "region")
+    search_fields = (
+        "full_name",
+        "specialty__name",
+        "clinic_name",
+        "clinic_address",
+        "clinic_phone",
+        "region",
+    )
     list_select_related = ("specialty", "user")
     ordering = ("full_name",)
 

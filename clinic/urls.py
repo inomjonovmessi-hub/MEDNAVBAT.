@@ -6,6 +6,8 @@ from . import views
 
 urlpatterns = [
     path("", views.home, name="home"),
+    path("qidiruv/tavsiyalar/", views.symptom_suggestions, name="symptom_suggestions"),
+    path("malumotlar/", views.remedy_catalog, name="remedy_catalog"),
     path("navbat/jonli/", views.live_queue, name="live_queue"),
     path("qabul/<int:doctor_id>/", views.book_appointment, name="book_appointment"),
     path("talon/<str:token>/", views.verify_ticket, name="ticket_verify"),

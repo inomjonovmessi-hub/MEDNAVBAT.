@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Umumiy yordam ma’lumotlari — MEDNAVBAT{% endblock %}
+{% block content %}
+<section class="container section-block remedy-catalog-page" id="remedies">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">BIRINCHI YORDAM</p>
+      <h1>Shikoyatlar bo‘yicha umumiy ma’lumot</h1>
+    </div>
+    <a class="text-link" href="{% url 'home' %}">Bosh sahifa</a>
+  </div>
+  <p class="catalog-intro">Bu ma’lumotlar vaqtinchalik ehtiyot choralaridir; dorilarni shikoyatga qarab tanlash yoki dozalash uchun mo‘ljallanmagan.</p>
+  <div class="remedy-catalog-grid">
+    {% for remedy in remedies %}
+      <article class="remedy-preview-card remedy-catalog-card">
+        <div class="remedy-card-tags"><span class="remedy-specialty-tag">{{ remedy.specialty.name }}</span><span class="severity-badge severity-{{ remedy.severity }}">{{ remedy.get_severity_display }}</span></div>
+        <h2>{{ remedy.name }}</h2>
+        <ol class="action-steps">{% for step in remedy.action_step_list %}<li>{{ step }}</li>{% endfor %}</ol>
+        <p>{{ remedy.usage_guide }}</p>
+        <p class="first-aid-warning"><strong>Diqqat:</strong> {{ remedy.warning }}</p>
+        <a class="text-link" href="{% url 'home' %}?q={{ remedy.symptom_keywords|urlencode }}#symptom-results">Shifokor topish</a>
+      </article>
+    {% empty %}
+      <p class="muted">Ma’lumotlar hozircha qo‘shilmagan.</p>
+    {% endfor %}
+  </div>
+  <p class="medical-disclaimer">Aniq tashxis va retsept uchun shifokor ko‘rigidan o‘ting. Shoshilinch holatlarda 103 ga qo‘ng‘iroq qiling.</p>
+</section>
+{% endblock %}

@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#070D0E">
+  <meta name="theme-color" content="#060B0C">
   <title>{% block title %}MEDNAVBAT — onlayn shifokor qabuli{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'clinic/css/style.css' %}">
 </head>
@@ -22,7 +22,9 @@
         <span>MED<span class="brand-accent">NAVBAT</span></span>
       </a>
       <nav class="main-nav" aria-label="Asosiy menyu">
-        <a href="{% url 'home' %}">Shifokorlar</a>
+        <a href="{% url 'home' %}#doctors">Shifokorlar</a>
+        <a href="{% url 'remedy_catalog' %}">Kasalliklar va yordam</a>
+        <a href="{% url 'home' %}#diagnostics">Diagnostika va tahlillar</a>
         <a href="{% url 'patient_appointments' %}">Mening qabullarim</a>
         <a href="{% url 'doctor_login' %}">Shifokorlar uchun</a>
       </nav>

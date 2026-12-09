@@ -1,4 +1,4 @@
-from datetime import time, timedelta
+from datetime import datetime, time, timedelta
 from io import StringIO
 from unittest.mock import patch
 from urllib.parse import urlsplit
@@ -14,7 +14,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from .forms import AppointmentForm
-from .models import Appointment, Doctor, Specialty
+from .models import Appointment, Doctor, Remedy, Specialty
 
 
 class AppointmentFlowTests(TestCase):
@@ -43,6 +43,201 @@ class AppointmentFlowTests(TestCase):
     def test_complaint_search_recommends_matching_specialty(self):
         response = self.client.get(reverse("home"), {"q": "yuragim sanchyapti"})
         self.assertContains(response, self.doctor.full_name)
+
+    def test_quick_booking_pills_prefill_an_available_date_and_time(self):
+        response = self.client.get(reverse("home"))
+        slots = response.context["featured_doctor_slots"]
+        self.assertEqual(len(slots), 3)
+        self.assertIn("appointment_date=", slots[0]["url"])
+        self.assertIn("appointment_time=", slots[0]["url"])
+        booking = self.client.get(slots[0]["url"])
+        self.assertEqual(booking.status_code, 200)
+        self.assertEqual(booking.context["form"]["appointment_time"].value(), slots[0]["time"])
+
+    def test_home_includes_seven_day_booking_widget(self):
+        response = self.client.get(reverse("home"))
+        self.assertContains(response, 'data-doctor-schedule')
+        self.assertContains(response, 'data-schedule-date')
+        self.assertContains(response, 'data-schedule-slots')
+        self.assertContains(response, 'data-schedule-book')
+        self.assertEqual(len(response.context["doctors"][0].schedule_days), 7)
+
+    def test_seeded_home_has_eight_featured_specialties_and_sixteen_daily_slots(self):
+        call_command("seed_data", stdout=StringIO())
+
+        response = self.client.get(reverse("home"))
+        doctor = response.context["doctors"][0]
+
+        self.assertEqual(len(response.context["popular_specialties"]), 8)
+        self.assertEqual(len(doctor.schedule_days), 7)
+        self.assertEqual(len(doctor.initial_schedule_day["slots"]), 16)
+
+    def test_availability_api_marks_booked_slot_and_returns_remaining_slots(self):
+        appointment_date = self.next_working_date()
+        Appointment.objects.create(
+            doctor=self.doctor,
+            patient_name="Test Bemor",
+            phone="+998901234567",
+            complaint="Sinov",
+            appointment_date=appointment_date,
+            appointment_time=time(9, 0),
+        )
+
+        response = self.client.get(
+            reverse("available_slots", args=[self.doctor.pk]),
+            {"date": appointment_date.isoformat()},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn("09:00", response.json()["slots"])
+        self.assertIn("09:00", response.json()["booked_slots"])
+        self.assertEqual(response.json()["all_slots"][0]["reason"], "booked")
+
+    def test_availability_api_marks_non_working_day_as_closed(self):
+        appointment_date = timezone.localdate() + timedelta(days=1)
+        while self.doctor.works_on(appointment_date):
+            appointment_date += timedelta(days=1)
+
+        response = self.client.get(
+            reverse("available_slots", args=[self.doctor.pk]),
+            {"date": appointment_date.isoformat()},
+        )
+
+        self.assertFalse(response.json()["is_working_day"])
+        self.assertFalse(response.json()["day_full"])
+        self.assertTrue(
+            all(slot["reason"] == "closed" for slot in response.json()["all_slots"])
+        )
+
+    def test_availability_api_marks_a_fully_booked_day(self):
+        appointment_date = self.next_working_date()
+        for appointment_time in (time(9, 0), time(9, 30), time(10, 0), time(10, 30)):
+            Appointment.objects.create(
+                doctor=self.doctor,
+                patient_name="Test Bemor",
+                phone="+998901234567",
+                complaint="Sinov",
+                appointment_date=appointment_date,
+                appointment_time=appointment_time,
+            )
+
+        response = self.client.get(
+            reverse("available_slots", args=[self.doctor.pk]),
+            {"date": appointment_date.isoformat()},
+        )
+
+        self.assertTrue(response.json()["day_full"])
+        self.assertEqual(response.json()["slots"], [])
+
+    def test_availability_api_blocks_elapsed_slots_today(self):
+        appointment_date = self.next_working_date()
+        mocked_now = timezone.make_aware(
+            datetime.combine(appointment_date, time(9, 45)),
+            timezone.get_current_timezone(),
+        )
+        with patch("clinic.views.timezone.localtime", return_value=mocked_now):
+            response = self.client.get(
+                reverse("available_slots", args=[self.doctor.pk]),
+                {"date": appointment_date.isoformat()},
+            )
+
+        self.assertEqual(response.json()["all_slots"][0]["time"], "09:00")
+        self.assertEqual(response.json()["all_slots"][0]["reason"], "past")
+        self.assertEqual(response.json()["all_slots"][1]["reason"], "past")
+        self.assertNotIn("09:00", response.json()["slots"])
+
+    def test_complaint_search_shows_general_guidance_and_booking_link(self):
+        Remedy.objects.create(
+            name="Yurak sohasidagi og‘riqda ehtiyot chorasi",
+            content_type=Remedy.ContentType.FIRST_AID,
+            symptom_keywords="yurak, yurag, sanchish",
+            specialty=self.specialty,
+            usage_guide="Harakatni to‘xtating va holatni kuzating.",
+            action_steps="Harakatni to‘xtating.\n103 ga qo‘ng‘iroq qiling.",
+            warning="Kuchli ko‘krak og‘rig‘ida 103 ga qo‘ng‘iroq qiling.",
+        )
+        response = self.client.get(reverse("home"), {"q": "yuragim sanchyapti"})
+        self.assertContains(response, "Yurak sohasidagi og‘riqda ehtiyot chorasi")
+        self.assertContains(response, "Harakatni to‘xtating")
+        self.assertContains(response, "103 ga qo‘ng‘iroq qiling")
+        self.assertContains(response, "Harakatni to‘xtating.")
+        self.assertContains(response, reverse("book_appointment", args=[self.doctor.pk]))
+        self.assertContains(response, "dori yoki malhamni shikoyatga qarab buyurmaydi")
+
+    def test_search_normalizes_cyrillic_and_uzbek_suffixes(self):
+        neurologist = Doctor.objects.create(
+            full_name="Nevrolog Test",
+            specialty=Specialty.objects.create(
+                name="Nevrolog", description="Asab tizimi", keywords="bosh, migren"
+            ),
+            consultation_price=100000,
+            clinic_name="Nevrologiya klinikasi",
+            clinic_address="Andijon shahri",
+        )
+        Remedy.objects.create(
+            name="Bosh og‘rig‘ida umumiy yordam",
+            content_type=Remedy.ContentType.FIRST_AID,
+            symptom_keywords="bosh, migren",
+            specialty=neurologist.specialty,
+            usage_guide="Tinch joyda dam oling.",
+            warning="Kuchli belgida tibbiy yordamga murojaat qiling.",
+        )
+        for complaint in ("boshim og'riyapti", "бошим оғрияпти", "бош оғриғи"):
+            with self.subTest(complaint=complaint):
+                response = self.client.get(reverse("home"), {"q": complaint})
+                self.assertContains(response, neurologist.full_name)
+                self.assertContains(response, "Bosh og‘rig‘ida umumiy yordam")
+
+    def test_live_suggestions_support_cyrillic_queries(self):
+        Remedy.objects.create(
+            name="Tomoq og‘rig‘ida yordam",
+            content_type=Remedy.ContentType.FIRST_AID,
+            symptom_keywords="tomoq",
+            specialty=self.specialty,
+            usage_guide="Suyuqlik iching.",
+            warning="Nafas qisilsa tez yordam chaqiring.",
+        )
+        response = self.client.get(reverse("symptom_suggestions"), {"q": "томоқ"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["suggestions"][0]["label"], "Tomoq og‘rig‘ida yordam")
+
+    def test_seeded_symptoms_match_expected_specialty_in_both_scripts(self):
+        call_command("seed_data", stdout=StringIO())
+        expected = {
+            "бошим оғрияпти": "Nevrolog",
+            "yuragim sanchyapti": "Kardiolog",
+            "belim og'ridi": "Ortoped",
+            "tishim": "Stomatolog",
+            "isitma": "Terapevt",
+            "томоғим оғрияпти": "Terapevt",
+            "oshqozon og‘rig‘i": "Terapevt",
+            "bolam": "Pediatr",
+        }
+        for complaint, specialty_name in expected.items():
+            with self.subTest(complaint=complaint):
+                response = self.client.get(reverse("home"), {"q": complaint})
+                self.assertEqual(
+                    response.context["matched_remedy"].specialty.name,
+                    specialty_name,
+                )
+
+    def test_medication_reference_is_not_exposed_as_symptom_recommendation(self):
+        Remedy.objects.create(
+            name="Namuna dori ma'lumoti",
+            symptom_keywords="yurak, yurag, sanchish",
+            specialty=self.specialty,
+            usage_guide="Faqat ichki ma'lumot.",
+            warning="Shifokorga murojaat qiling.",
+        )
+        response = self.client.get(reverse("home"), {"q": "yuragim sanchyapti"})
+        self.assertNotContains(response, "Namuna dori ma'lumoti")
+        self.assertContains(response, "tasdiqlangan umumiy ma’lumot topilmadi")
+
+    def test_remedy_catalog_page_is_available(self):
+        response = self.client.get(reverse("remedy_catalog"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Shikoyatlar bo‘yicha umumiy ma’lumot")
+        self.assertContains(response, "dorilarni shikoyatga qarab tanlash")
 
     def test_quick_search_phrases_find_the_matching_specialty(self):
         neurologist = Doctor.objects.create(
@@ -158,6 +353,24 @@ class AppointmentFlowTests(TestCase):
         self.assertFalse(Doctor.objects.filter(full_name="Dilshod Karimov").exists())
         self.assertFalse(Doctor.objects.filter(full_name="Shahnoza Akbarova").exists())
         self.assertEqual(Doctor.objects.filter(qualification__contains="taqdimot profili").count(), 1)
+        self.assertEqual(Doctor.objects.count(), 1)
+        self.assertEqual(Remedy.objects.count(), 11)
+
+    def test_seed_data_preserves_doctors_with_appointment_history_as_inactive(self):
+        appointment = Appointment.objects.create(
+            patient_name="Tarixiy Bemor",
+            phone="+998901234567",
+            complaint="Yurak",
+            doctor=self.doctor,
+            appointment_date=self.next_working_date(),
+            appointment_time=time(9, 0),
+        )
+        call_command("seed_data", stdout=StringIO())
+        self.doctor.refresh_from_db()
+        appointment.refresh_from_db()
+        self.assertFalse(self.doctor.is_active)
+        self.assertEqual(appointment.doctor_id, self.doctor.pk)
+        self.assertEqual(Doctor.objects.filter(is_active=True).count(), 1)
 
     def test_cancelled_appointment_releases_slot(self):
         date = self.next_working_date()
