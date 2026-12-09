@@ -32,16 +32,194 @@
     }
   }
 
-  var heroVideo = document.querySelector(".hero-video");
-  if (heroVideo) {
-    var videoSource = heroVideo.querySelector("source");
-    var showVideoFallback = function () {
-      heroVideo.classList.add("hero-video-unavailable");
-    };
-    heroVideo.addEventListener("error", showVideoFallback);
-    if (videoSource) videoSource.addEventListener("error", showVideoFallback);
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      heroVideo.pause();
+  var videoStage = document.querySelector("[data-hero-video-stage]");
+  if (videoStage) {
+    var videoBuffers = Array.prototype.slice.call(videoStage.querySelectorAll("[data-hero-video]"));
+    var videoButtons = Array.prototype.slice.call(
+      document.querySelectorAll("[data-hero-video-index]")
+    );
+    var videoPlaylist = [
+      {
+        src: "https://videos.pexels.com/video-files/6130022/6130022-hd_1920_1080_30fps.mp4",
+        poster: "https://images.pexels.com/videos/6130022/pexels-photo-6130022.jpeg?auto=compress&cs=tinysrgb&w=1920"
+      },
+      {
+        src: "https://videos.pexels.com/video-files/6130021/6130021-hd_1920_1080_30fps.mp4",
+        poster: "https://images.pexels.com/videos/6130021/pexels-photo-6130021.jpeg?auto=compress&cs=tinysrgb&w=1920"
+      },
+      {
+        src: "https://videos.pexels.com/video-files/6130024/6130024-hd_1920_1080_30fps.mp4",
+        poster: "https://images.pexels.com/videos/6130024/pexels-photo-6130024.jpeg?auto=compress&cs=tinysrgb&w=1920"
+      },
+      {
+        src: "https://videos.pexels.com/video-files/6130025/6130025-hd_1920_1080_30fps.mp4",
+        poster: "https://images.pexels.com/videos/6130025/pexels-photo-6130025.jpeg?auto=compress&cs=tinysrgb&w=1920"
+      }
+    ];
+    var activeBufferIndex = 0;
+    var activeClipIndex = 0;
+    var videoTimer = null;
+    var transitionToken = 0;
+    var failedClips = {};
+    var reduceVideoMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function setActiveVideoButton(index) {
+      videoButtons.forEach(function (button) {
+        var active = Number(button.dataset.heroVideoIndex) === index;
+        button.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+    }
+
+    function loadVideoBuffer(video, index) {
+      video.pause();
+      video.classList.remove("hero-video-unavailable");
+      video.dataset.clipIndex = String(index);
+      video.poster = videoPlaylist[index].poster;
+      video.src = videoPlaylist[index].src;
+      video.load();
+    }
+
+    function findNextVideoIndex(fromIndex) {
+      for (var offset = 1; offset <= videoPlaylist.length; offset += 1) {
+        var candidate = (fromIndex + offset) % videoPlaylist.length;
+        if (!failedClips[candidate]) return candidate;
+      }
+      return null;
+    }
+
+    function showVideoFallback() {
+      window.clearTimeout(videoTimer);
+      videoBuffers.forEach(function (video) {
+        video.pause();
+        video.classList.add("hero-video-unavailable");
+      });
+      videoButtons.forEach(function (button) {
+        button.disabled = true;
+      });
+    }
+
+    function scheduleVideoTransition() {
+      window.clearTimeout(videoTimer);
+      videoTimer = window.setTimeout(function () {
+        var nextIndex = findNextVideoIndex(activeClipIndex);
+        if (nextIndex === null || nextIndex === activeClipIndex) {
+          scheduleVideoTransition();
+          return;
+        }
+        switchVideoTo(nextIndex);
+      }, 9000);
+    }
+
+    function switchVideoTo(index) {
+      if (index === activeClipIndex || failedClips[index]) return;
+      var token = ++transitionToken;
+      var nextBufferIndex = 1 - activeBufferIndex;
+      var nextVideo = videoBuffers[nextBufferIndex];
+      var currentVideo = videoBuffers[activeBufferIndex];
+
+      if (Number(nextVideo.dataset.clipIndex) !== index) {
+        loadVideoBuffer(nextVideo, index);
+      }
+
+      function startWhenReady(attempt) {
+        if (token !== transitionToken) return;
+        if (failedClips[index]) {
+          var fallbackIndex = findNextVideoIndex(index);
+          if (fallbackIndex === null) {
+            showVideoFallback();
+          } else if (fallbackIndex === activeClipIndex) {
+            scheduleVideoTransition();
+          } else {
+            switchVideoTo(fallbackIndex);
+          }
+          return;
+        }
+        if (nextVideo.readyState >= 2) {
+          nextVideo.play().then(function () {
+            if (token !== transitionToken) {
+              nextVideo.pause();
+              return;
+            }
+            nextVideo.classList.add("is-active");
+            currentVideo.classList.remove("is-active");
+            activeBufferIndex = nextBufferIndex;
+            activeClipIndex = index;
+            setActiveVideoButton(index);
+            scheduleVideoTransition();
+            window.setTimeout(function () {
+              if (token !== transitionToken) return;
+              currentVideo.pause();
+              var followingIndex = findNextVideoIndex(activeClipIndex);
+              if (followingIndex !== null && followingIndex !== activeClipIndex) {
+                loadVideoBuffer(currentVideo, followingIndex);
+              }
+            }, 1250);
+          }).catch(function () {
+            if (token === transitionToken) {
+              currentVideo.classList.add("is-active");
+              scheduleVideoTransition();
+            }
+          });
+          return;
+        }
+        if (attempt >= 600) {
+          failedClips[index] = true;
+          var followingIndex = findNextVideoIndex(activeClipIndex);
+          if (followingIndex === null) {
+            showVideoFallback();
+          } else if (followingIndex === activeClipIndex) {
+            scheduleVideoTransition();
+          } else {
+            switchVideoTo(followingIndex);
+          }
+          return;
+        }
+        window.setTimeout(function () {
+          startWhenReady(attempt + 1);
+        }, 100);
+      }
+
+      window.clearTimeout(videoTimer);
+      startWhenReady(0);
+    }
+
+    videoBuffers.forEach(function (video) {
+      video.muted = true;
+      video.playsInline = true;
+      video.addEventListener("error", function () {
+        var failedIndex = Number(video.dataset.clipIndex);
+        failedClips[failedIndex] = true;
+        if (video === videoBuffers[activeBufferIndex]) {
+          var nextIndex = findNextVideoIndex(activeClipIndex);
+          if (nextIndex === null) {
+            showVideoFallback();
+          } else {
+            switchVideoTo(nextIndex);
+          }
+        } else {
+          var replacementIndex = findNextVideoIndex(activeClipIndex);
+          if (replacementIndex !== null && replacementIndex !== failedIndex) {
+            loadVideoBuffer(video, replacementIndex);
+          }
+        }
+      });
+    });
+
+    videoButtons.forEach(function (button) {
+      button.addEventListener("click", function () {
+        switchVideoTo(Number(button.dataset.heroVideoIndex));
+      });
+    });
+
+    if (reduceVideoMotion || videoBuffers.length < 2) {
+      showVideoFallback();
+    } else {
+      loadVideoBuffer(videoBuffers[1], 1);
+      videoBuffers[0].play().then(function () {
+        scheduleVideoTransition();
+      }).catch(function () {
+        videoBuffers[0].classList.add("hero-video-unavailable");
+      });
     }
   }
 

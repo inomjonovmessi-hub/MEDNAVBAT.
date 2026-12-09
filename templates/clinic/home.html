@@ -18,11 +18,16 @@
 </svg>
 <section class="hero hero-enterprise">
   <div class="hero-video-fallback" aria-hidden="true"></div>
-  <video class="hero-video" autoplay loop muted playsinline preload="metadata"
-         poster="https://images.pexels.com/videos/6130022/pexels-photo-6130022.jpeg?cs=tinysrgb&amp;dpr=1&amp;w=1920"
-         aria-hidden="true">
-    <source src="https://videos.pexels.com/video-files/6130022/6130022-hd_1920_1080_30fps.mp4" type="video/mp4">
-  </video>
+  <div class="hero-video-stage" data-hero-video-stage aria-hidden="true">
+    <video class="hero-video is-active" data-hero-video data-clip-index="0" autoplay loop muted playsinline preload="metadata"
+           poster="https://images.pexels.com/videos/6130022/pexels-photo-6130022.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1920">
+      <source src="https://videos.pexels.com/video-files/6130022/6130022-hd_1920_1080_30fps.mp4" type="video/mp4">
+    </video>
+    <video class="hero-video" data-hero-video data-clip-index="1" loop muted playsinline preload="none"
+           poster="https://images.pexels.com/videos/6130021/pexels-photo-6130021.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1920">
+      <source src="https://videos.pexels.com/video-files/6130021/6130021-hd_1920_1080_30fps.mp4" type="video/mp4">
+    </video>
+  </div>
   <div class="hero-shade" aria-hidden="true"></div>
   <div class="container hero-content">
     <div class="hero-intro">
@@ -78,25 +83,38 @@
       </div>
       <p class="search-disclaimer">Natija faqat umumiy ma’lumot va shifokorga yo‘naltirish uchun; tashxis yoki dori tavsiyasi emas.</p>
     </form>
-
-    <section class="popular-specialties" aria-labelledby="popular-specialties-title">
-      <div class="popular-heading">
-        <p class="popular-eyebrow" id="popular-specialties-title"><span></span> MASHHUR MUTAXASSISLIKLAR <i></i> YO‘NALISHNI TANLANG</p>
-        <a href="#services">Barcha mutaxassisliklar <span aria-hidden="true">↗</span></a>
-      </div>
-      <div class="popular-specialty-grid">
-        {% for specialty in popular_specialties %}
-          <a class="popular-specialty-card" href="{% url 'home' %}?q={{ specialty.search_query|urlencode }}&amp;specialty={{ specialty.pk }}#symptom-results"
-             data-specialty-tilt>
-            <span class="popular-organ"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#med-icon-{{ specialty.icon_key }}"></use></svg></span>
-            <span class="popular-specialty-name">{{ specialty.name }}</span>
-            <span class="popular-specialty-count">{{ specialty.active_doctor_count }} shifokor</span>
-          </a>
-        {% endfor %}
-      </div>
-    </section>
   </div>
+  <nav class="hero-video-controls" data-hero-video-controls aria-label="Hero video lavhalari">
+    <span class="video-controls-label">MEDNAVBAT · VIDEO</span>
+    <button type="button" data-hero-video-index="0" aria-label="Shifokorlar maslahati videosi" aria-pressed="true"></button>
+    <button type="button" data-hero-video-index="1" aria-label="Shifoxona muhiti videosi" aria-pressed="false"></button>
+    <button type="button" data-hero-video-index="2" aria-label="Bemor parvarishi videosi" aria-pressed="false"></button>
+    <button type="button" data-hero-video-index="3" aria-label="Tibbiy jamoa videosi" aria-pressed="false"></button>
+  </nav>
   <a class="hero-scroll" href="#services" aria-label="Sahifadagi xizmatlarni ko‘rish"><span></span></a>
+</section>
+
+<section class="popular-specialties" aria-labelledby="popular-specialties-title">
+  <div class="container">
+    <div class="popular-heading">
+      <div class="popular-title-group">
+        <span class="popular-badge"><i></i> YO‘NALISHNI TANLANG</span>
+        <h2 id="popular-specialties-title"><span>MASHHUR</span> MUTAXASSISLIKLAR</h2>
+      </div>
+      <a href="#services">Barcha mutaxassisliklar <span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="popular-specialty-grid">
+      {% for specialty in popular_specialties %}
+        <a class="popular-specialty-card" href="{% url 'home' %}?q={{ specialty.search_query|urlencode }}&amp;specialty={{ specialty.pk }}#symptom-results"
+           data-specialty-tilt>
+          <span class="popular-organ"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#med-icon-{{ specialty.icon_key }}"></use></svg></span>
+          <span class="popular-specialty-name">{{ specialty.name }}</span>
+          <span class="popular-specialty-count"><i></i>{{ specialty.active_doctor_count }} mutaxassis</span>
+          <span class="popular-specialty-action">Shifokorni ko‘rish <b aria-hidden="true">→</b></span>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
 </section>
 
 {% if query %}

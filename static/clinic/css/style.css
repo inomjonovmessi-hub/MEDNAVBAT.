@@ -894,3 +894,70 @@ html { scroll-behavior: smooth; }
   .popular-specialty-card { animation: none; }
   html { scroll-behavior: auto; }
 }
+
+.hero-enterprise { display: flex; min-height: 85vh; align-items: center; }
+.hero-content { min-height: 85vh; align-content: center; align-items: center; padding-block: 48px; }
+.hero-video-fallback { background-image: url("https://images.pexels.com/videos/6130022/pexels-photo-6130022.jpeg?auto=compress&cs=tinysrgb&w=1920"); }
+.hero-video-stage { position: absolute; z-index: -2; inset: 0; overflow: hidden; pointer-events: none; }
+.hero-video { z-index: 0; opacity: 0; transition: opacity 1.2s ease-in-out; }
+.hero-video.is-active { opacity: 1; }
+.hero-shade {
+  z-index: -1;
+  background: linear-gradient(135deg, rgba(5, 11, 12, 0.86) 0%, rgba(7, 20, 22, 0.72) 50%, rgba(5, 11, 12, 0.88) 100%);
+}
+.hero-video-controls { position: absolute; z-index: 2; bottom: 20px; left: max(20px,calc((100% - 1200px)/2)); display: flex; align-items: center; gap: 8px; }
+.hero-video-controls > button { width: 7px; height: 7px; padding: 0; border: 1px solid rgba(198,242,224,.65); border-radius: 50%; background: rgba(222,248,237,.4); cursor: pointer; transition: transform 160ms ease,background 160ms ease,box-shadow 160ms ease; }
+.hero-video-controls > button:hover, .hero-video-controls > button:focus-visible { outline: none; background: #10b981; box-shadow: 0 0 10px rgba(16,185,129,.65); transform: scale(1.25); }
+.hero-video-controls > button[aria-pressed="true"] { width: 19px; border-color: #10b981; border-radius: 8px; background: #10b981; box-shadow: 0 0 10px rgba(16,185,129,.45); }
+.video-controls-label { margin-right: 4px; color: rgba(222,242,233,.68); font-size: 8px; font-weight: 750; letter-spacing: .12em; }
+.popular-specialties { margin: 0; padding: 44px 0 52px; border-top: 1px solid rgba(16,185,129,.16); border-bottom: 1px solid rgba(16,185,129,.12); background: #060D0E; }
+.popular-heading { align-items: end; margin-bottom: 24px; }
+.popular-title-group { display: grid; gap: 9px; }
+.popular-badge { display: inline-flex; align-items: center; gap: 8px; width: fit-content; padding: 6px 10px; border: 1px solid rgba(16,185,129,.28); border-radius: 999px; background: rgba(16,185,129,.08); color: #83e7bd; font-size: 9px; font-weight: 850; letter-spacing: .13em; }
+.popular-badge i { width: 6px; height: 6px; border-radius: 50%; background: #10b981; box-shadow: 0 0 10px rgba(16,185,129,.75); }
+.popular-title-group h2 { margin: 0; color: #f0faf5; font-size: clamp(24px,3vw,34px); font-weight: 780; letter-spacing: -.045em; }
+.popular-title-group h2 span { color: #10b981; }
+.popular-heading > a { display: inline-flex; align-items: center; gap: 8px; padding-bottom: 5px; font-size: 11px; }
+.popular-specialty-grid { gap: 13px; }
+.popular-specialty-card { min-height: 170px; gap: 7px; padding: 17px 9px 24px; border-color: rgba(101,167,143,.2); border-radius: 17px; background: linear-gradient(150deg,rgba(13,31,31,.96),rgba(7,17,19,.98)); box-shadow: inset 0 1px rgba(255,255,255,.05),0 16px 32px rgba(0,0,0,.27); }
+.popular-specialty-card::before { position: absolute; top: 0; right: 12%; left: 12%; height: 1px; background: linear-gradient(90deg,transparent,#10b981,transparent); content: ""; opacity: 0; transform: scaleX(.35); transition: opacity 180ms ease,transform 180ms ease; }
+.popular-specialty-card:hover::before, .popular-specialty-card:focus-visible::before { opacity: 1; transform: scaleX(1); }
+.popular-organ { position: relative; width: 65px; height: 65px; margin-bottom: 3px; border-color: rgba(94,235,197,.27); border-radius: 50%; background: radial-gradient(circle at 50% 48%,rgba(16,185,129,.33),rgba(22,192,185,.12) 48%,rgba(6,18,19,.08) 73%); box-shadow: inset 0 0 20px rgba(16,185,129,.18),0 0 0 5px rgba(16,185,129,.045),0 0 30px rgba(24,205,186,.14),0 12px 23px rgba(0,0,0,.3); }
+.popular-organ::before { position: absolute; z-index: -1; inset: -10px; border: 1px solid rgba(55,213,181,.18); border-radius: 50%; content: ""; box-shadow: 0 0 15px rgba(16,185,129,.12); }
+.popular-organ svg { width: 49px; height: 49px; }
+.popular-specialty-name { color: #f0faf5; font-size: 12px; }
+.popular-specialty-count { display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; border: 1px solid rgba(16,185,129,.17); border-radius: 999px; background: rgba(16,185,129,.07); color: #acd8c4; font-size: 8px; }
+.popular-specialty-count i { width: 5px; height: 5px; border-radius: 50%; background: #10b981; box-shadow: 0 0 7px rgba(16,185,129,.7); }
+.popular-specialty-action { position: absolute; right: 4px; bottom: 8px; left: 4px; color: #71e2b2; font-size: 8px; font-weight: 750; opacity: 0; transform: translateY(4px); transition: opacity 160ms ease,transform 160ms ease; }
+.popular-specialty-card:hover .popular-specialty-action, .popular-specialty-card:focus-visible .popular-specialty-action { opacity: 1; transform: translateY(0); }
+.symptom-results { gap: 20px; padding-top: 34px; }
+.first-aid-card, .recommended-doctor-card { border: 1px solid rgba(16,185,129,.18); box-shadow: inset 0 1px rgba(255,255,255,.035),0 15px 40px rgba(0,0,0,.22); }
+
+@media (max-width: 900px) {
+  .popular-specialty-grid { gap: 11px; }
+  .popular-specialty-card { min-height: 155px; }
+}
+@media (max-width: 680px) {
+  .hero-enterprise { min-height: 85vh; }
+  .hero-content { min-height: 85vh; align-content: center; padding-block: 46px 76px; }
+  .hero-video-controls { bottom: 18px; left: 20px; }
+  .popular-specialties { padding: 34px 0 39px; }
+  .popular-heading { align-items: flex-start; margin-bottom: 19px; }
+  .popular-title-group h2 { font-size: 24px; }
+  .popular-specialty-card { min-height: 139px; padding: 12px 4px 23px; }
+  .popular-organ { width: 55px; height: 55px; }
+  .popular-organ svg { width: 42px; height: 42px; }
+  .popular-specialty-name { font-size: 10px; }
+  .popular-specialty-count { gap: 3px; padding: 3px 4px; font-size: 6px; white-space: nowrap; }
+  .popular-specialty-action { font-size: 7px; }
+  .symptom-results { gap: 13px; padding-top: 24px; }
+}
+@media (max-width: 450px) {
+  .popular-title-group h2 { font-size: 21px; }
+  .popular-heading > a { font-size: 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-video { transition: none; }
+  .hero-video-controls { display: none; }
+  .hero-video-controls > button, .popular-specialty-card, .popular-organ { transition: none; animation: none; }
+}
