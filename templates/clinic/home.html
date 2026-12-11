@@ -17,82 +17,94 @@
   </defs>
 </svg>
 <section class="hero hero-enterprise">
-  <div class="hero-video-fallback" aria-hidden="true"></div>
-  <div class="hero-video-stage" data-hero-video-stage aria-hidden="true">
-    <video class="hero-video is-active" data-hero-video data-clip-index="0" autoplay loop muted playsinline preload="metadata"
-           poster="https://images.pexels.com/videos/7088463/pexels-photo-7088463.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1920">
-      <source src="https://videos.pexels.com/video-files/7088463/7088463-hd_1920_1080_25fps.mp4" type="video/mp4">
-    </video>
-    <video class="hero-video" data-hero-video data-clip-index="1" loop muted playsinline preload="none"
-           poster="https://images.pexels.com/videos/7088476/pexels-photo-7088476.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1920">
-      <source src="https://videos.pexels.com/video-files/7088476/7088476-hd_1920_1080_25fps.mp4" type="video/mp4">
-    </video>
-  </div>
-  <div class="hero-shade" aria-hidden="true"></div>
   <div class="hero-atmosphere" aria-hidden="true"></div>
   <div class="container hero-content">
-    <div class="hero-intro">
-      <div class="hero-kicker"><span class="hero-kicker-dot"></span> ANDIJON VILOYATI · RAQAMLI SOG‘LIQNI SAQLASH</div>
-      <h1>Tibbiy yordamga<br><span>yangi va qulay</span><br>yo‘l.</h1>
-      <p class="hero-description">Hududingizdagi malakali shifokorni toping, qabul vaqtini oldindan tanlang va navbatingizni raqamli boshqaring.</p>
-      <div class="hero-trust"><span class="trust-check">✓</span> Hududiy klinikalar <i></i> Shaffof navbat <i></i> Qulay xizmat</div>
+    <div class="hero-left-column">
+      <div class="hero-intro">
+        <div class="hero-kicker"><span class="hero-kicker-dot"></span> ANDIJON VA TOSHKENT · 24/7 AQLLI TIBBIYOT</div>
+        <h1>Shikoyatingizni ayting — biz eng yaqin <span>shifokor va jonli navbatni</span> topamiz.</h1>
+        <p class="hero-description">Alomatingizni yozing, mos mutaxassisni toping va qabul vaqtini oldindan tanlang.</p>
+        <div class="hero-trust"><span class="trust-check">✓</span> Hududiy klinikalar <i></i> Shaffof navbat <i></i> Qulay xizmat</div>
+      </div>
+
+      <form class="search-panel search-glass" method="get" action="{% url 'home' %}#symptom-results">
+        <div class="search-panel-heading">
+          <div class="search-panel-icon" aria-hidden="true">⌕</div>
+          <div><p class="search-panel-overline">• AQLLI TIBBIY YORDAMCHI • 24/7</p><h2>Shikoyat bo‘yicha qidiring</h2></div>
+        </div>
+        <label for="complaint">Qayeringiz bezovta qilmoqda?</label>
+        <div class="live-search" data-suggestions-url="{% url 'symptom_suggestions' %}">
+          <div class="search-row">
+            <div class="search-input-wrap">
+              <span class="search-input-icon" aria-hidden="true">⌕</span>
+              <input id="complaint" name="q" value="{{ query }}" placeholder="Masalan: bosh og‘rig‘i yoki tomoq og‘rig‘i" autocomplete="off" aria-autocomplete="list" aria-controls="live-suggestions" aria-expanded="false">
+            </div>
+            <button class="button button-primary search-submit" type="submit">Shifokor topish <span aria-hidden="true">→</span></button>
+          </div>
+          <div class="live-suggestions" id="live-suggestions" role="listbox" aria-label="Jonli qidiruv tavsiyalari" hidden></div>
+          <p class="live-search-status sr-only" aria-live="polite"></p>
+        </div>
+        <div class="quick-searches" aria-label="Tezkor shikoyat qidiruvlari">
+          <span class="quick-search-label">Tezkor tanlov:</span>
+          <button class="quick-search-chip" type="button" data-search-query="Bosh og‘rig‘i"><span aria-hidden="true">◉</span> Bosh og‘rig‘i</button>
+          <button class="quick-search-chip" type="button" data-search-query="Yurak urishi"><span aria-hidden="true">♡</span> Yurak urishi</button>
+          <button class="quick-search-chip" type="button" data-search-query="Bel va bo‘g‘im og‘rig‘i"><span aria-hidden="true">⌁</span> Bel og‘rig‘i</button>
+          <button class="quick-search-chip" type="button" data-search-query="Tish og‘rig‘i"><span aria-hidden="true">✦</span> Tish og‘rig‘i</button>
+          <button class="quick-search-chip" type="button" data-search-query="Shamollash va isitma"><span aria-hidden="true">♨</span> Isitma</button>
+        </div>
+        <div class="filter-row">
+          <label class="filter-control"><span>Hudud</span>
+            <select name="region" aria-label="Hududni tanlang">
+              <option value="">Barcha hududlar</option>
+              {% for value, label in regions %}
+                <option value="{{ value }}" {% if selected_region == value %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <label class="filter-control"><span>Klinika turi</span>
+            <select name="clinic_type" aria-label="Klinika turini tanlang">
+              <option value="">Barcha klinikalar</option>
+              {% for value, label in clinic_types %}
+                <option value="{{ value }}" {% if selected_clinic_type == value %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </label>
+        </div>
+        <p class="search-disclaimer">Natija yo‘naltiruvchi ma’lumot; tashxis va davolash rejasini shifokor belgilaydi.</p>
+      </form>
     </div>
 
-    <form class="search-panel search-glass" method="get" action="{% url 'home' %}#symptom-results">
-      <div class="search-panel-heading">
-        <div class="search-panel-icon" aria-hidden="true">⌕</div>
-        <div><p class="search-panel-overline">• AQLLI TIBBIY YORDAMCHI • 24/7</p><h2>Shifokorni va yechimni toping</h2></div>
+    <aside class="queue-glass-card" data-live-queue-url="{% url 'live_queue' %}" aria-label="Jonli navbat va elektron talon namunasi">
+      <div class="queue-widget-top">
+        <div class="live-title-line"><span class="live-pulse"></span><span>LIVE QUEUE MONITOR</span><span class="live-tag">JONLI</span></div>
+        <span class="queue-updated">Yangilandi <time id="queue-updated">{{ live_queue.updated_at }}</time></span>
       </div>
-      <label for="complaint">Qayeringiz og‘riyapti?</label>
-      <div class="live-search" data-suggestions-url="{% url 'symptom_suggestions' %}">
-        <div class="search-row">
-          <div class="search-input-wrap">
-            <span class="search-input-icon" aria-hidden="true">⌕</span>
-            <input id="complaint" name="q" value="{{ query }}" placeholder="Masalan: boshim og‘riyapti yoki томоғим оғрияпти" autocomplete="off" aria-autocomplete="list" aria-controls="live-suggestions" aria-expanded="false">
-          </div>
-          <button class="button button-primary search-submit" type="submit">Tahlil va Izlash <span aria-hidden="true">→</span></button>
+      <div class="queue-widget-heading">
+        <div><span class="queue-status-label">HOZIR QABULDA</span>
+          <strong id="queue-current">{% if live_queue.current %}{{ live_queue.current.queue_id }}{% else %}—{% endif %}</strong>
+          <span class="queue-current-doctor" id="queue-current-doctor">{% if live_queue.current %}{{ live_queue.current.doctor.full_name }}{% else %}Hozir qabulda bemor yo‘q{% endif %}</span>
+          <span class="queue-current-details" id="queue-current-details">{% if live_queue.current %}{{ live_queue.current.doctor.specialty.name }} · {{ live_queue.current.doctor.clinic_name }}{% else %}Klinika va mutaxassis navbati jonli yangilanadi{% endif %}</span>
         </div>
-        <div class="live-suggestions" id="live-suggestions" role="listbox" aria-label="Jonli qidiruv tavsiyalari" hidden></div>
-        <p class="live-search-status sr-only" aria-live="polite"></p>
+        <div class="queue-ticket-preview" aria-label="QR-talon namunasi">
+          <svg viewBox="0 0 21 21" role="img" aria-label="QR kod maketi">
+            <rect width="21" height="21" rx="1" fill="#eafff5"/>
+            <path fill="#06221b" d="M1 1h7v7H1zm1 1v5h5V2zm1 1h3v3H3zM13 1h7v7h-7zm1 1v5h5V2zm1 1h3v3h-3zM1 13h7v7H1zm1 1v5h5v-5zm1 1h3v3H3zM10 1h2v2h-2zm-1 4h2v2H9zm2 3h2v2h-2zm-2 2h2v2H9zm3 1h2v2h-2zm-3 2h2v2H9zm3 2h2v2h-2zm3-5h2v2h-2zm2 2h2v2h-2zm-1 3h2v2h-2zm-4 3h2v2h-2zm5 0h3v2h-3zm2-5h2v2h-2z"/>
+          </svg>
+          <span>NAMUNA TALON</span>
+        </div>
       </div>
-      <div class="quick-searches" aria-label="Tezkor shikoyat qidiruvlari">
-        <span class="quick-search-label">Tezkor tanlov:</span>
-        <button class="quick-search-chip" type="button" data-search-query="Bosh og‘rig‘i"><span aria-hidden="true">◉</span> Bosh og‘rig‘i</button>
-        <button class="quick-search-chip" type="button" data-search-query="Yurak sanchishi"><span aria-hidden="true">♡</span> Yurak sanchishi</button>
-        <button class="quick-search-chip" type="button" data-search-query="Bel va bo‘g‘im og‘rig‘i"><span aria-hidden="true">⌁</span> Bel va bo‘g‘im og‘rig‘i</button>
-        <button class="quick-search-chip" type="button" data-search-query="Tish og‘rig‘i"><span aria-hidden="true">✦</span> Tish og‘rig‘i</button>
-        <button class="quick-search-chip" type="button" data-search-query="Shamollash va isitma"><span aria-hidden="true">♨</span> Shamollash va isitma</button>
-        <button class="quick-search-chip" type="button" data-search-query="Oshqozon og‘rig‘i"><span aria-hidden="true">◌</span> Oshqozon og‘rig‘i</button>
+      <div class="queue-next-line">
+        <span class="queue-status-label">KEYINGI NAVBAT</span>
+        <strong id="queue-next">{% if live_queue.next %}{{ live_queue.next.queue_id }}{% else %}—{% endif %}</strong>
+        <span id="queue-next-doctor">{% if live_queue.next %}{{ live_queue.next.doctor.full_name }} · {{ live_queue.next.appointment_time|time:"H:i" }}{% else %}Bugun navbat kutilmayapti{% endif %}</span>
       </div>
-      <div class="filter-row">
-        <label class="filter-control"><span>Hudud</span>
-          <select name="region" aria-label="Hududni tanlang">
-            <option value="">Barcha hududlar</option>
-            {% for value, label in regions %}
-              <option value="{{ value }}" {% if selected_region == value %}selected{% endif %}>{{ label }}</option>
-            {% endfor %}
-          </select>
-        </label>
-        <label class="filter-control"><span>Klinika turi</span>
-          <select name="clinic_type" aria-label="Klinika turini tanlang">
-            <option value="">Barcha klinikalar</option>
-            {% for value, label in clinic_types %}
-              <option value="{{ value }}" {% if selected_clinic_type == value %}selected{% endif %}>{{ label }}</option>
-            {% endfor %}
-          </select>
-        </label>
+      <div class="queue-ekg" aria-hidden="true">
+        <span>ANDIJON · TOSHKENT</span>
+        <svg viewBox="0 0 400 52" preserveAspectRatio="none"><path class="ekg-line" d="M0 27h82l13-1 9-16 13 34 14-27 9 10h55l13-1 10-13 13 28 14-21 10 7h65l13-1 9-14 13 29 13-21 10 7h31"/></svg>
       </div>
-      <p class="search-disclaimer">Natija faqat umumiy ma’lumot va shifokorga yo‘naltirish uchun; tashxis yoki dori tavsiyasi emas.</p>
-    </form>
+      <a class="queue-widget-link" href="{% url 'home' %}#doctors">Qabul vaqtlarini ko‘rish <span aria-hidden="true">↗</span></a>
+    </aside>
   </div>
-  <nav class="hero-video-controls" data-hero-video-controls aria-label="Hero video lavhalari">
-    <span class="video-controls-label">MEDNAVBAT · VIDEO</span>
-    <button type="button" data-hero-video-index="0" aria-label="Bo‘sh MRI diagnostika xonasi videosi" aria-pressed="true"></button>
-    <button type="button" data-hero-video-index="1" aria-label="Ultratovush uskunasi videosi" aria-pressed="false"></button>
-    <button type="button" data-hero-video-index="2" aria-label="Avtomatlashtirilgan laboratoriya analizatorlari videosi" aria-pressed="false"></button>
-    <button type="button" data-hero-video-index="3" aria-label="Laboratoriya analizatori yaqindan videosi" aria-pressed="false"></button>
-  </nav>
-  <a class="hero-scroll" href="#services" aria-label="Sahifadagi xizmatlarni ko‘rish"><span></span></a>
 </section>
 
 <section class="popular-specialties" aria-labelledby="popular-specialties-title">
@@ -102,7 +114,7 @@
         <span class="popular-badge"><i></i> YO‘NALISHNI TANLANG</span>
         <h2 id="popular-specialties-title"><span>MASHHUR</span> MUTAXASSISLIKLAR</h2>
       </div>
-      <a href="#services">Barcha mutaxassisliklar <span aria-hidden="true">↗</span></a>
+      <a href="#doctors">Barcha shifokorlarni ko‘rish <span aria-hidden="true">↗</span></a>
     </div>
     <div class="popular-specialty-grid">
       {% for specialty in popular_specialties %}
@@ -110,8 +122,14 @@
            data-specialty-tilt>
           <span class="popular-organ"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#med-icon-{{ specialty.icon_key }}"></use></svg></span>
           <span class="popular-specialty-name">{{ specialty.name }}</span>
-          <span class="popular-specialty-count"><i></i>{{ specialty.active_doctor_count }} mutaxassis</span>
-          <span class="popular-specialty-action">Shifokorni ko‘rish <b aria-hidden="true">→</b></span>
+          <span class="popular-specialty-count {% if not specialty.active_doctor_count %}is-unavailable{% endif %}">
+            {% if specialty.active_doctor_count %}
+              <i></i>{{ specialty.active_doctor_count }} ta shifokor faol
+            {% else %}
+              Qabulga yozilish →
+            {% endif %}
+          </span>
+          <span class="popular-specialty-action">Mutaxassisni tanlash <b aria-hidden="true">→</b></span>
         </a>
       {% endfor %}
     </div>
@@ -168,27 +186,6 @@
   </aside>
 </section>
 {% endif %}
-
-<section class="container section-block specialty-section" id="services">
-  <div class="section-heading">
-    <div><p class="eyebrow">BIRINCHI QADAM</p><h2>Mutaxassislik bo‘yicha tanlang</h2></div>
-    {% if query or selected_specialty or selected_region or selected_clinic_type %}
-      <a class="text-link" href="{% url 'home' %}">Filtrlarni tozalash</a>
-    {% endif %}
-  </div>
-  <div class="specialty-list">
-    {% for specialty in specialties %}
-      <a class="specialty-card {% if selected_specialty == specialty.pk|stringformat:'s' %}is-selected{% endif %}"
-         href="{% url 'home' %}?{% if specialty.search_query %}q={{ specialty.search_query|urlencode }}&amp;{% endif %}specialty={{ specialty.pk }}{% if selected_region %}&amp;region={{ selected_region|urlencode }}{% endif %}{% if selected_clinic_type %}&amp;clinic_type={{ selected_clinic_type }}{% endif %}#symptom-results">
-        <span class="specialty-card-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><use href="#med-icon-{{ specialty.icon_key }}"></use></svg></span>
-        <span class="specialty-card-copy"><strong>{{ specialty.name }}</strong><small>{{ specialty.active_doctor_count }} shifokor</small></span>
-        <span class="chip-arrow" aria-hidden="true">↗</span>
-      </a>
-    {% empty %}
-      <p class="muted">Mutaxassisliklar hozircha qo‘shilmagan.</p>
-    {% endfor %}
-  </div>
-</section>
 
 <section class="container digital-services-section">
   <div class="section-heading">
@@ -272,30 +269,6 @@
       </article>
     </div>
     <p class="process-note">Shikoyat bo‘yicha tavsiya yo‘naltiruvchi xarakterga ega; tashxisni shifokor belgilaydi.</p>
-  </div>
-</section>
-
-<section class="container live-section">
-  <div class="live-queue-card" data-live-queue-url="{% url 'live_queue' %}">
-    <div class="live-copy">
-      <div class="live-title-line"><span class="live-pulse"></span><span>LIVE QUEUE MONITOR</span><span class="live-tag">JONLI</span></div>
-      <h2>Klinikadagi navbat holati</h2>
-      <p>Bugungi qabul jadvalidan olingan yangilanib turuvchi ma’lumot.</p>
-      <span class="live-updated">Oxirgi yangilanish: <time id="queue-updated">{{ live_queue.updated_at }}</time></span>
-    </div>
-    <div class="queue-status-grid">
-      <div class="queue-status">
-        <span class="queue-status-label">HOZIR QABULDA</span>
-        <strong id="queue-current">{% if live_queue.current %}{{ live_queue.current.queue_id }}{% else %}—{% endif %}</strong>
-        <span id="queue-current-doctor">{% if live_queue.current %}{{ live_queue.current.doctor.full_name }}{% else %}Hozir qabulda bemor yo‘q{% endif %}</span>
-      </div>
-      <div class="queue-status queue-status-next">
-        <span class="queue-status-label">KEYINGI NAVBAT</span>
-        <strong id="queue-next">{% if live_queue.next %}{{ live_queue.next.queue_id }}{% else %}—{% endif %}</strong>
-        <span id="queue-next-doctor">{% if live_queue.next %}{{ live_queue.next.doctor.full_name }} · {{ live_queue.next.appointment_time|time:"H:i" }}{% else %}Bugun navbat kutilmayapti{% endif %}</span>
-        <small class="queue-wait" id="queue-wait">{% if live_queue.next_wait_minutes != None %}Keyingi reja qabuligacha taxminan {{ live_queue.next_wait_minutes }} daqiqa{% else %}Taxminiy vaqt mavjud emas{% endif %}</small>
-      </div>
-    </div>
   </div>
 </section>
 

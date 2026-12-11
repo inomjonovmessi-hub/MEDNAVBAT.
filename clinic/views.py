@@ -415,7 +415,7 @@ def _live_queue_data():
             ],
             doctor__is_active=True,
         )
-        .select_related("doctor")
+        .select_related("doctor", "doctor__specialty")
         .order_by("appointment_time")
     )
     current = (
@@ -455,6 +455,8 @@ def live_queue(request):
             "current": {
                 "queue_id": queue["current"].queue_id,
                 "doctor": queue["current"].doctor.full_name,
+                "specialty": queue["current"].doctor.specialty.name,
+                "clinic": queue["current"].doctor.clinic_name,
             }
             if queue["current"]
             else None,

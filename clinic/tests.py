@@ -72,6 +72,16 @@ class AppointmentFlowTests(TestCase):
         self.assertEqual(len(doctor.schedule_days), 7)
         self.assertEqual(len(doctor.initial_schedule_day["slots"]), 16)
 
+    def test_home_shows_booking_action_instead_of_zero_specialists(self):
+        self.doctor.is_active = False
+        self.doctor.save(update_fields=["is_active"])
+
+        response = self.client.get(reverse("home"))
+
+        self.assertContains(response, "Qabulga yozilish")
+        self.assertNotContains(response, "0 ta shifokor faol")
+        self.assertNotContains(response, "Mutaxassislik bo‘yicha tanlang")
+
     def test_availability_api_marks_booked_slot_and_returns_remaining_slots(self):
         appointment_date = self.next_working_date()
         Appointment.objects.create(
@@ -321,6 +331,8 @@ class AppointmentFlowTests(TestCase):
         response = self.client.get(reverse("live_queue"))
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["current"]["queue_id"], appointment.queue_id)
+        self.assertEqual(response.json()["current"]["specialty"], self.specialty.name)
+        self.assertEqual(response.json()["current"]["clinic"], self.doctor.clinic_name)
 
     def test_signed_ticket_verification_hides_patient_private_details(self):
         appointment = Appointment.objects.create(

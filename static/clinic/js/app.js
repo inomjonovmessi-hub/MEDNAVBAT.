@@ -252,11 +252,31 @@
     });
   });
 
+  if (window.matchMedia("(pointer: fine)").matches) {
+    document.querySelectorAll(
+      ".popular-specialty-card, .queue-glass-card, .search-glass, .doctor-card-premium, " +
+      ".process-step, .remedy-preview-card, .digital-bento-card, .diagnostic-note, " +
+      ".first-aid-card, .recommended-doctor-card"
+    ).forEach(function (card) {
+      card.classList.add("spotlight-card");
+      card.addEventListener("pointermove", function (event) {
+        var bounds = card.getBoundingClientRect();
+        card.style.setProperty("--spot-x", ((event.clientX - bounds.left) / bounds.width * 100).toFixed(1) + "%");
+        card.style.setProperty("--spot-y", ((event.clientY - bounds.top) / bounds.height * 100).toFixed(1) + "%");
+      });
+      card.addEventListener("pointerleave", function () {
+        card.style.removeProperty("--spot-x");
+        card.style.removeProperty("--spot-y");
+      });
+    });
+  }
+
   if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     var revealTargets = document.querySelectorAll(
       ".popular-specialties, .popular-specialty-card, .symptom-results, .first-aid-card, " +
-      ".recommended-doctor-card, .remedy-preview-card, .process-step, .live-queue-card, " +
-      ".digital-bento-card, .specialty-card, .doctor-card-premium"
+      ".recommended-doctor-card, .remedy-preview-card, .process-step, .queue-glass-card, " +
+      ".digital-services-section, .digital-bento-card, .diagnostic-note, .remedy-directory, " +
+      ".section-block, .doctor-card-premium, .doctor-marquee"
     );
     if ("IntersectionObserver" in window) {
       var revealObserver = new IntersectionObserver(function (entries) {
@@ -629,10 +649,10 @@
   if (queueCard) {
     var currentId = document.getElementById("queue-current");
     var currentDoctor = document.getElementById("queue-current-doctor");
+    var currentDetails = document.getElementById("queue-current-details");
     var nextId = document.getElementById("queue-next");
     var nextDoctor = document.getElementById("queue-next-doctor");
     var updatedAt = document.getElementById("queue-updated");
-    var queueWait = document.getElementById("queue-wait");
 
     function refreshLiveQueue() {
       fetch(queueCard.dataset.liveQueueUrl, {
@@ -646,13 +666,13 @@
         .then(function (data) {
           currentId.textContent = data.current ? data.current.queue_id : "—";
           currentDoctor.textContent = data.current ? data.current.doctor : "Hozir qabulda bemor yo‘q";
+          currentDetails.textContent = data.current
+            ? data.current.specialty + " · " + data.current.clinic
+            : "Klinika va mutaxassis navbati jonli yangilanadi";
           nextId.textContent = data.next ? data.next.queue_id : "—";
           nextDoctor.textContent = data.next
             ? data.next.doctor + " · " + data.next.time
             : "Bugun navbat kutilmayapti";
-          queueWait.textContent = data.next && data.next.wait_minutes !== null
-            ? "Keyingi reja qabuligacha taxminan " + data.next.wait_minutes + " daqiqa"
-            : "Taxminiy vaqt mavjud emas";
           updatedAt.textContent = data.updated_at;
           queueCard.classList.remove("queue-stale");
         })
