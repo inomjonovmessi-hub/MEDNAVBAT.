@@ -360,6 +360,7 @@ def home(request):
             "clinic_types": Doctor.ClinicType.choices,
             "famous_doctors": FAMOUS_DOCTORS,
             "live_queue": _live_queue_data(),
+            "clinic_region_stats": _clinic_region_stats(),
         },
     )
 
@@ -447,6 +448,29 @@ def _live_queue_data():
     }
 
 
+def _clinic_region_stats():
+    today = timezone.localdate()
+    rows = Doctor.objects.filter(is_active=True).values("region").annotate(
+        active_doctors=Count("pk", distinct=True),
+        today_appointments=Count(
+            "appointments",
+            filter=Q(appointments__appointment_date=today)
+            & ~Q(appointments__status=Appointment.Status.CANCELLED),
+            distinct=True,
+        ),
+    )
+    stats_by_region = {row["region"]: row for row in rows}
+    return [
+        {
+            "region": region,
+            "label": label,
+            "active_doctors": stats_by_region.get(region, {}).get("active_doctors", 0),
+            "today_appointments": stats_by_region.get(region, {}).get("today_appointments", 0),
+        }
+        for region, label in Doctor.REGION_CHOICES
+    ]
+
+
 @require_GET
 def live_queue(request):
     queue = _live_queue_data()
@@ -468,6 +492,7 @@ def live_queue(request):
             }
             if queue["next"]
             else None,
+            "regions": _clinic_region_stats(),
             "updated_at": queue["updated_at"],
         }
     )

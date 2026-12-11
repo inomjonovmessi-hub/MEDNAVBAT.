@@ -31,14 +31,19 @@
         </div>
       </div>
       <dl class="confirmation-details">
+        <div><dt>Bemor</dt><dd>{{ appointment.patient_name }}</dd></div>
+        <div><dt>Shikoyat</dt><dd>{{ appointment.complaint }}</dd></div>
         <div><dt>Shifokor</dt><dd>{{ doctor.full_name }}</dd></div>
+        <div><dt>Mutaxassislik</dt><dd>{{ doctor.specialty.name }}</dd></div>
+        <div><dt>Klinika</dt><dd>{{ doctor.clinic_name }}</dd></div>
         <div><dt>Sana va vaqt</dt><dd>{{ appointment.appointment_date|date:"d.m.Y" }}, {{ appointment.appointment_time|time:"H:i" }}</dd></div>
         <div><dt>Telefon</dt><dd>{{ appointment.phone }}</dd></div>
       </dl>
       <p class="permit-footnote">Talonni qabul kuni klinika registraturasida taqdim eting.</p>
       <div class="button-row">
+        <a class="button button-primary" href="{{ ticket_url }}">QR-kodni skanerlash / tasdiqlash</a>
         <a class="button button-primary" href="{% url 'patient_appointments' %}">Mening qabullarim</a>
-        <a class="button button-secondary" href="{% url 'home' %}">Bosh sahifa</a>
+        <a class="button button-secondary" href="{% url 'home' %}#live-queue">Jonli navbat</a>
       </div>
     </div>
   </div>

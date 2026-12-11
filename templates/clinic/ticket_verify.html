@@ -22,6 +22,28 @@
       <div><dt>Sana va vaqt</dt><dd>{{ appointment.appointment_date|date:"d.m.Y" }}, {{ appointment.appointment_time|time:"H:i" }}</dd></div>
       <div><dt>Holati</dt><dd>{{ appointment.get_status_display }}</dd></div>
     </dl>
+    {% if appointment.status != "cancelled" %}
+      <section class="ticket-scanner" data-ticket-scanner aria-label="QR-talon skaner simulyatsiyasi">
+        <div class="scanner-stage">
+          <div class="scanner-frame" aria-hidden="true">
+            <i class="scanner-corner scanner-corner-tl"></i><i class="scanner-corner scanner-corner-tr"></i>
+            <i class="scanner-corner scanner-corner-bl"></i><i class="scanner-corner scanner-corner-br"></i>
+            <span class="scanner-placeholder">QR TALON</span>
+            <span class="scanner-laser"></span>
+          </div>
+          <div class="scan-confirmation" data-scan-success hidden>
+            <svg viewBox="0 0 52 52" role="img" aria-label="Muvaffaqiyatli tasdiq">
+              <circle cx="26" cy="26" r="23"></circle><path d="m14 27 8 8 16-18"></path>
+            </svg>
+            <strong>✓ Muvaffaqiyatli ro‘yxatga yozildi!</strong>
+            <span>Broningiz saqlangan; tanlangan qabul sanasida jonli navbatda ko‘rinadi.</span>
+            <a class="button button-primary button-small" href="{% url 'home' %}#live-queue">Jonli navbatni ko‘rish</a>
+          </div>
+        </div>
+        <button class="button button-primary" type="button" data-scan-start>QR-kodni skanerlash / tasdiqlash</button>
+        <p class="scanner-note" data-scan-status role="status" aria-live="polite">Skaner animatsiyasi — qurilma kamerasidan foydalanmaydi. Imzolangan QR-talon serverda tekshirildi.</p>
+      </section>
+    {% endif %}
     <p class="ticket-privacy">Bemorning telefon raqami va shikoyati ushbu tekshiruv sahifasida ko‘rsatilmaydi.</p>
   </div>
 </section>

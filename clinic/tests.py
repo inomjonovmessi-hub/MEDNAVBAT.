@@ -62,6 +62,18 @@ class AppointmentFlowTests(TestCase):
         self.assertContains(response, 'data-schedule-book')
         self.assertEqual(len(response.context["doctors"][0].schedule_days), 7)
 
+    def test_home_shows_live_regional_stats_without_a_sample_qr(self):
+        response = self.client.get(reverse("home"))
+        stats = {item["region"]: item for item in response.context["clinic_region_stats"]}
+
+        self.assertEqual(stats["Andijon shahri"]["active_doctors"], 1)
+        self.assertEqual(stats["Andijon shahri"]["today_appointments"], 0)
+        self.assertEqual(stats["Toshkent"]["active_doctors"], 0)
+        self.assertContains(response, "KLINIKALAR HOLATI")
+        self.assertNotContains(response, "NAMUNA TALON")
+        self.assertContains(response, "<video", count=2)
+        self.assertContains(response, 'data-hero-video-index="2"')
+
     def test_seeded_home_has_eight_featured_specialties_and_sixteen_daily_slots(self):
         call_command("seed_data", stdout=StringIO())
 
@@ -282,9 +294,10 @@ class AppointmentFlowTests(TestCase):
         self.assertContains(response, 'href="/static/clinic/css/style.css"')
         self.assertIsNotNone(finders.find("clinic/css/style.css"))
 
-    def test_homepage_uses_dark_theme_and_famous_doctor_marquee(self):
+    def test_homepage_uses_light_theme_and_famous_doctor_marquee(self):
         response = self.client.get(reverse("home"))
-        self.assertContains(response, 'data-theme="dark"')
+        self.assertContains(response, '<html lang="uz">')
+        self.assertNotContains(response, 'data-theme="dark"')
         self.assertNotContains(response, "theme-toggle")
         self.assertNotContains(response, "PLATFORMA KO‘RSATKICHLARI")
         self.assertContains(response, "Abu Ali ibn Sino")
@@ -333,6 +346,8 @@ class AppointmentFlowTests(TestCase):
         self.assertEqual(response.json()["current"]["queue_id"], appointment.queue_id)
         self.assertEqual(response.json()["current"]["specialty"], self.specialty.name)
         self.assertEqual(response.json()["current"]["clinic"], self.doctor.clinic_name)
+        region_stats = {item["region"]: item for item in response.json()["regions"]}
+        self.assertEqual(region_stats["Andijon shahri"]["today_appointments"], 1)
 
     def test_signed_ticket_verification_hides_patient_private_details(self):
         appointment = Appointment.objects.create(
@@ -347,8 +362,13 @@ class AppointmentFlowTests(TestCase):
         response = self.client.get(reverse("ticket_verify", kwargs={"token": token}))
         self.assertContains(response, appointment.queue_id)
         self.assertContains(response, "Navbat ma’lumoti haqiqiy")
+        self.assertContains(response, 'data-ticket-scanner')
+        self.assertContains(response, "QR-kodni skanerlash / tasdiqlash")
+        self.assertNotContains(response, appointment.patient_name)
         self.assertNotContains(response, appointment.phone)
         self.assertNotContains(response, appointment.complaint)
+        appointment.refresh_from_db()
+        self.assertEqual(appointment.status, Appointment.Status.NEW)
 
     def test_seed_data_removes_legacy_demo_doctors_and_is_repeatable(self):
         for name in ("Dilshod Karimov", "Shahnoza Akbarova"):
@@ -448,6 +468,9 @@ class AppointmentFlowTests(TestCase):
         self.assertContains(response, "data:image/png;base64,")
         self.assertContains(response, "medical-permit-card")
         self.assertContains(response, "QR orqali tasdiqlash")
+        self.assertContains(response, appointment.patient_name)
+        self.assertContains(response, appointment.complaint)
+        self.assertContains(response, self.doctor.clinic_name)
         ticket_url = response.context["ticket_url"]
         ticket_response = self.client.get(urlsplit(ticket_url).path)
         self.assertContains(ticket_response, "Navbat ma’lumoti haqiqiy")

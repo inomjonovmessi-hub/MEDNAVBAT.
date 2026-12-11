@@ -17,6 +17,18 @@
   </defs>
 </svg>
 <section class="hero hero-enterprise">
+  <div class="hero-video-fallback" aria-hidden="true"></div>
+  <div class="hero-video-stage" data-hero-video-stage aria-hidden="true">
+    <video class="hero-video is-active" data-hero-video data-clip-index="0" autoplay loop muted playsinline preload="metadata"
+           poster="https://images.pexels.com/videos/7088463/pexels-photo-7088463.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1920">
+      <source src="https://videos.pexels.com/video-files/7088463/7088463-hd_1920_1080_25fps.mp4" type="video/mp4">
+    </video>
+    <video class="hero-video" data-hero-video data-clip-index="1" autoplay loop muted playsinline preload="none"
+           poster="https://images.pexels.com/videos/7088476/pexels-photo-7088476.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1920">
+      <source src="https://videos.pexels.com/video-files/7088476/7088476-hd_1920_1080_25fps.mp4" type="video/mp4">
+    </video>
+  </div>
+  <div class="hero-shade" aria-hidden="true"></div>
   <div class="hero-atmosphere" aria-hidden="true"></div>
   <div class="container hero-content">
     <div class="hero-left-column">
@@ -74,23 +86,25 @@
       </form>
     </div>
 
-    <aside class="queue-glass-card" data-live-queue-url="{% url 'live_queue' %}" aria-label="Jonli navbat va elektron talon namunasi">
+    <aside class="queue-glass-card" id="live-queue" data-live-queue-url="{% url 'live_queue' %}" aria-label="Andijon va Toshkent klinikalari jonli statistikasi">
       <div class="queue-widget-top">
-        <div class="live-title-line"><span class="live-pulse"></span><span>LIVE QUEUE MONITOR</span><span class="live-tag">JONLI</span></div>
+        <div class="live-title-line"><span class="live-pulse"></span><span>KLINIKALAR HOLATI</span><span class="live-tag">JONLI</span></div>
         <span class="queue-updated">Yangilandi <time id="queue-updated">{{ live_queue.updated_at }}</time></span>
+      </div>
+      <div class="clinic-region-stats" aria-label="Hududlar bo‘yicha faol shifokorlar va bugungi qabullar">
+        {% for stat in clinic_region_stats %}
+          <article class="region-stat-card" data-region-stat="{{ stat.region }}">
+            <span class="region-stat-label">{{ stat.label }}</span>
+            <div class="region-stat-value"><strong data-region-doctors>{{ stat.active_doctors }}</strong><span>faol shifokor</span></div>
+            <div class="region-stat-visits"><strong data-region-appointments>{{ stat.today_appointments }}</strong><span>bugungi qabul</span></div>
+          </article>
+        {% endfor %}
       </div>
       <div class="queue-widget-heading">
         <div><span class="queue-status-label">HOZIR QABULDA</span>
           <strong id="queue-current">{% if live_queue.current %}{{ live_queue.current.queue_id }}{% else %}—{% endif %}</strong>
           <span class="queue-current-doctor" id="queue-current-doctor">{% if live_queue.current %}{{ live_queue.current.doctor.full_name }}{% else %}Hozir qabulda bemor yo‘q{% endif %}</span>
           <span class="queue-current-details" id="queue-current-details">{% if live_queue.current %}{{ live_queue.current.doctor.specialty.name }} · {{ live_queue.current.doctor.clinic_name }}{% else %}Klinika va mutaxassis navbati jonli yangilanadi{% endif %}</span>
-        </div>
-        <div class="queue-ticket-preview" aria-label="QR-talon namunasi">
-          <svg viewBox="0 0 21 21" role="img" aria-label="QR kod maketi">
-            <rect width="21" height="21" rx="1" fill="#eafff5"/>
-            <path fill="#06221b" d="M1 1h7v7H1zm1 1v5h5V2zm1 1h3v3H3zM13 1h7v7h-7zm1 1v5h5V2zm1 1h3v3h-3zM1 13h7v7H1zm1 1v5h5v-5zm1 1h3v3H3zM10 1h2v2h-2zm-1 4h2v2H9zm2 3h2v2h-2zm-2 2h2v2H9zm3 1h2v2h-2zm-3 2h2v2H9zm3 2h2v2h-2zm3-5h2v2h-2zm2 2h2v2h-2zm-1 3h2v2h-2zm-4 3h2v2h-2zm5 0h3v2h-3zm2-5h2v2h-2z"/>
-          </svg>
-          <span>NAMUNA TALON</span>
         </div>
       </div>
       <div class="queue-next-line">
@@ -102,9 +116,20 @@
         <span>ANDIJON · TOSHKENT</span>
         <svg viewBox="0 0 400 52" preserveAspectRatio="none"><path class="ekg-line" d="M0 27h82l13-1 9-16 13 34 14-27 9 10h55l13-1 10-13 13 28 14-21 10 7h65l13-1 9-14 13 29 13-21 10 7h31"/></svg>
       </div>
-      <a class="queue-widget-link" href="{% url 'home' %}#doctors">Qabul vaqtlarini ko‘rish <span aria-hidden="true">↗</span></a>
+      <div class="queue-fast-booking">
+        <span class="queue-fast-icon" aria-hidden="true">+</span>
+        <div><strong>Tezkor qabul</strong><small>Shifokor va bo‘sh vaqtni tanlang</small></div>
+        <a class="button button-primary button-small" href="{% url 'home' %}#doctors">Yozilish <span aria-hidden="true">→</span></a>
+      </div>
     </aside>
   </div>
+  <nav class="hero-video-controls" data-hero-video-controls aria-label="Klinika videolari">
+    <span class="video-controls-label">KLINIKA MUHITI</span>
+    <button type="button" data-hero-video-index="0" aria-label="Birinchi klinika videosi" aria-pressed="true"></button>
+    <button type="button" data-hero-video-index="1" aria-label="Ikkinchi klinika videosi" aria-pressed="false"></button>
+    <button type="button" data-hero-video-index="2" aria-label="Uchinchi klinika videosi" aria-pressed="false"></button>
+    <button type="button" data-hero-video-index="3" aria-label="To‘rtinchi klinika videosi" aria-pressed="false"></button>
+  </nav>
 </section>
 
 <section class="popular-specialties" aria-labelledby="popular-specialties-title">

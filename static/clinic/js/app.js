@@ -673,6 +673,18 @@
           nextDoctor.textContent = data.next
             ? data.next.doctor + " · " + data.next.time
             : "Bugun navbat kutilmayapti";
+          if (Array.isArray(data.regions)) {
+            data.regions.forEach(function (region) {
+              Array.prototype.forEach.call(
+                queueCard.querySelectorAll("[data-region-stat]"),
+                function (regionCard) {
+                  if (regionCard.dataset.regionStat !== region.region) return;
+                  regionCard.querySelector("[data-region-doctors]").textContent = region.active_doctors;
+                  regionCard.querySelector("[data-region-appointments]").textContent = region.today_appointments;
+                }
+              );
+            });
+          }
           updatedAt.textContent = data.updated_at;
           queueCard.classList.remove("queue-stale");
         })
@@ -683,5 +695,27 @@
     }
 
     window.setInterval(refreshLiveQueue, 30000);
+  }
+
+  var ticketScanner = document.querySelector("[data-ticket-scanner]");
+  if (ticketScanner) {
+    var scanButton = ticketScanner.querySelector("[data-scan-start]");
+    var scanStatus = ticketScanner.querySelector("[data-scan-status]");
+    var scanSuccess = ticketScanner.querySelector("[data-scan-success]");
+
+    scanButton.addEventListener("click", function () {
+      if (ticketScanner.classList.contains("is-scanning") ||
+          ticketScanner.classList.contains("is-verified")) return;
+      ticketScanner.classList.add("is-scanning");
+      scanButton.disabled = true;
+      scanStatus.textContent = "QR-talon imzosi tekshirildi. Skaner simulyatsiyasi bajarilmoqda...";
+      window.setTimeout(function () {
+        ticketScanner.classList.remove("is-scanning");
+        ticketScanner.classList.add("is-verified");
+        scanButton.textContent = "✓ Muvaffaqiyatli ro‘yxatga yozildi!";
+        scanStatus.textContent = "Broningiz tanlangan qabul sanasida jonli navbatda ko‘rinadi.";
+        scanSuccess.hidden = false;
+      }, 1600);
+    });
   }
 }());

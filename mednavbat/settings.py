@@ -3,6 +3,7 @@ from pathlib import Path
 
 import dj_database_url
 import requests
+from django.core.exceptions import ImproperlyConfigured
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -27,10 +28,34 @@ def _load_dotenv():
 
 _load_dotenv()
 
-SECRET_KEY = os.environ.get("SECRET_KEY", "django-insecure-mednavbat-local-2026")
-DEBUG = os.environ.get("DEBUG", "True") == "True"
-ALLOWED_HOSTS = ["*"]
-CSRF_TRUSTED_ORIGINS = ["https://*.onrender.com"]
+DEBUG = os.environ.get("DEBUG", "True").strip().lower() in {"1", "true", "yes", "on"}
+SECRET_KEY = os.environ.get("SECRET_KEY", "").strip()
+if not SECRET_KEY or SECRET_KEY.startswith("replace-with-"):
+    if not DEBUG:
+        raise ImproperlyConfigured("Set a unique SECRET_KEY when DEBUG=False.")
+    SECRET_KEY = "django-insecure-mednavbat-local-2026"
+
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.environ.get(
+        "ALLOWED_HOSTS", ".onrender.com,localhost,127.0.0.1,testserver"
+    ).split(",")
+    if host.strip()
+]
+render_external_hostname = os.environ.get("RENDER_EXTERNAL_HOSTNAME", "").strip()
+if render_external_hostname and render_external_hostname not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(render_external_hostname)
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get(
+        "CSRF_TRUSTED_ORIGINS", "https://*.onrender.com"
+    ).split(",")
+    if origin.strip()
+]
+if render_external_hostname:
+    render_origin = "https://{}".format(render_external_hostname)
+    if render_origin not in CSRF_TRUSTED_ORIGINS:
+        CSRF_TRUSTED_ORIGINS.append(render_origin)
 
 cloudinary_url = os.environ.get("CLOUDINARY_URL", "").strip()
 cloudinary_configured = bool(
@@ -107,6 +132,15 @@ LANGUAGE_CODE = "uz"
 TIME_ZONE = "Asia/Tashkent"
 USE_I18N = True
 USE_TZ = True
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+SECURE_SSL_REDIRECT = not DEBUG
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
+SECURE_HSTS_SECONDS = int(
+    os.environ.get("SECURE_HSTS_SECONDS", "0" if DEBUG else "31536000")
+)
+SECURE_HSTS_INCLUDE_SUBDOMAINS = not DEBUG
+SECURE_HSTS_PRELOAD = not DEBUG
 
 STATIC_URL = "/static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
