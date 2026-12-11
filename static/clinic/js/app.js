@@ -6,6 +6,54 @@
   var settingsPanel = document.querySelector("[data-settings-panel]");
   var settingsToggle = document.querySelector("[data-settings-toggle]");
   var settingsClose = document.querySelector("[data-settings-close]");
+  var settingsBackdrop = document.querySelector("[data-settings-backdrop]");
+
+  /* --------------------------------------------------------
+     0. Mobile Hamburger Drawer Menu (< 992px)
+     -------------------------------------------------------- */
+  var mobileMenuToggle = document.querySelector("[data-mobile-menu-toggle]");
+  var mobileMenu = document.querySelector("[data-mobile-menu]");
+
+  function setMobileMenuOpen(open) {
+    if (!mobileMenuToggle || !mobileMenu) return;
+    mobileMenu.classList.toggle("is-open", open);
+    mobileMenuToggle.setAttribute("aria-expanded", open ? "true" : "false");
+    mobileMenuToggle.setAttribute("aria-label", open ? "Menyuni yopish" : "Menyuni ochish");
+  }
+
+  if (mobileMenuToggle && mobileMenu) {
+    mobileMenuToggle.addEventListener("click", function (event) {
+      event.stopPropagation();
+      var isOpen = mobileMenuToggle.getAttribute("aria-expanded") === "true";
+      setMobileMenuOpen(!isOpen);
+    });
+
+    mobileMenu.querySelectorAll("a, button").forEach(function (item) {
+      item.addEventListener("click", function () {
+        if (window.innerWidth < 992) setMobileMenuOpen(false);
+      });
+    });
+
+    document.addEventListener("pointerdown", function (event) {
+      if (!mobileMenu.classList.contains("is-open")) return;
+      if (!mobileMenu.contains(event.target) && !mobileMenuToggle.contains(event.target)) {
+        setMobileMenuOpen(false);
+      }
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && mobileMenu.classList.contains("is-open")) {
+        setMobileMenuOpen(false);
+        mobileMenuToggle.focus();
+      }
+    });
+
+    window.addEventListener("resize", function () {
+      if (window.innerWidth >= 992 && mobileMenu.classList.contains("is-open")) {
+        setMobileMenuOpen(false);
+      }
+    });
+  }
 
   /* --------------------------------------------------------
      1. Color & Settings Engine (Theme, 10+ Colors, Size, 3D)
@@ -201,6 +249,9 @@
   function setSettingsOpen(open) {
     if (!settingsPanel || !settingsToggle) return;
     settingsPanel.hidden = !open;
+    if (settingsBackdrop) {
+      settingsBackdrop.hidden = !(open && window.innerWidth < 768);
+    }
     settingsToggle.setAttribute("aria-expanded", open ? "true" : "false");
   }
 
@@ -213,6 +264,11 @@
       settingsClose.addEventListener("click", function () {
         setSettingsOpen(false);
         settingsToggle.focus();
+      });
+    }
+    if (settingsBackdrop) {
+      settingsBackdrop.addEventListener("click", function () {
+        setSettingsOpen(false);
       });
     }
     document.addEventListener("keydown", function (event) {
@@ -405,6 +461,9 @@
     videoBuffers.forEach(function (video) {
       video.muted = true;
       video.playsInline = true;
+      video.setAttribute("muted", "");
+      video.setAttribute("playsinline", "");
+      video.setAttribute("webkit-playsinline", "");
       video.addEventListener("error", function () {
         var failedIndex = Number(video.dataset.clipIndex);
         failedClips[failedIndex] = true;
@@ -481,6 +540,7 @@
      -------------------------------------------------------- */
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var finePointer = window.matchMedia("(pointer: fine)").matches;
+  var isTouchDevice = window.matchMedia("(hover: none), (pointer: coarse)").matches;
 
   function ensureFxLayer(card) {
     var layer = card.querySelector(".card-fx-layer");
@@ -501,7 +561,7 @@
     if (!opts.skipCardClass) card.classList.add("card-3d");
     var fxLayer = ensureFxLayer(card);
 
-    if (finePointer && !reduceMotion) {
+    if (!isTouchDevice && finePointer && !reduceMotion) {
       var rafId = null;
       var lastEvent = null;
 

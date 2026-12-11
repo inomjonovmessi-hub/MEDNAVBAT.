@@ -21,24 +21,30 @@
         </span>
         <span>MED<span class="brand-accent">NAVBAT</span></span>
       </a>
-      <nav class="main-nav" aria-label="Asosiy menyu">
-        <a href="{% url 'home' %}#doctors">Shifokorlar</a>
-        <a href="{% url 'remedy_catalog' %}">Kasalliklar va yordam</a>
-        <a href="{% url 'home' %}#diagnostics">Diagnostika va tahlillar</a>
-        <a href="{% url 'patient_appointments' %}">Mening qabullarim</a>
-        <a href="{% url 'doctor_login' %}">Shifokorlar uchun</a>
-      </nav>
-      <div class="header-actions">
-        {% if user.is_authenticated %}
-          <span class="header-user"><span class="verified-mark" aria-hidden="true">✓</span>{% if user.get_full_name %}{{ user.get_full_name }}{% else %}{{ user.username }}{% endif %}</span>
-          <form method="post" action="{% url 'patient_logout' %}">
-            {% csrf_token %}
-            <button class="header-auth-link" type="submit">Chiqish</button>
-          </form>
-        {% else %}
-          <a class="header-auth-link" href="{% url 'patient_login' %}">Kirish</a>
-          <a class="button button-primary header-register" href="{% url 'patient_register' %}">Ro‘yxatdan o‘tish</a>
-        {% endif %}
+      <button class="mobile-menu-toggle" type="button" data-mobile-menu-toggle
+              aria-controls="mobile-drawer" aria-expanded="false" aria-label="Menyuni ochish">
+        <span class="hamburger-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+      </button>
+      <div class="header-menu" id="mobile-drawer" data-mobile-menu>
+        <nav class="main-nav" aria-label="Asosiy menyu">
+          <a href="{% url 'home' %}#doctors">Shifokorlar</a>
+          <a href="{% url 'remedy_catalog' %}">Kasalliklar va yordam</a>
+          <a href="{% url 'home' %}#diagnostics">Diagnostika va tahlillar</a>
+          <a href="{% url 'patient_appointments' %}">Mening qabullarim</a>
+          <a href="{% url 'doctor_login' %}">Shifokorlar uchun</a>
+        </nav>
+        <div class="header-actions">
+          {% if user.is_authenticated %}
+            <span class="header-user"><span class="verified-mark" aria-hidden="true">✓</span>{% if user.get_full_name %}{{ user.get_full_name }}{% else %}{{ user.username }}{% endif %}</span>
+            <form method="post" action="{% url 'patient_logout' %}">
+              {% csrf_token %}
+              <button class="header-auth-link" type="submit">Chiqish</button>
+            </form>
+          {% else %}
+            <a class="header-auth-link" href="{% url 'patient_login' %}">Kirish</a>
+            <a class="button button-primary header-register" href="{% url 'patient_register' %}">Ro‘yxatdan o‘tish</a>
+          {% endif %}
+        </div>
       </div>
     </div>
   </header>
@@ -61,6 +67,7 @@
     </div>
   </footer>
 
+  <div class="settings-backdrop" data-settings-backdrop hidden></div>
   <aside class="site-settings" id="site-settings" data-settings-panel hidden aria-label="Ko‘rinish sozlamalari">
     <div class="settings-header">
       <div>
