@@ -60,6 +60,69 @@
       <span>Shoshilinch holatlarda 103 ga qo‘ng‘iroq qiling.</span>
     </div>
   </footer>
+
+  <aside class="site-settings" id="site-settings" data-settings-panel hidden aria-label="Ko‘rinish sozlamalari">
+    <div class="settings-header">
+      <div>
+        <h2>Ko‘rinish sozlamalari</h2>
+        <p class="settings-subtitle">Sayt rangi, rejimi va 3D effektlarini moslang</p>
+      </div>
+      <button class="settings-close" type="button" data-settings-close aria-label="Sozlamalarni yopish">×</button>
+    </div>
+
+    <div class="setting-group">
+      <span class="setting-label">Rejim</span>
+      <div class="setting-segmented" role="group" aria-label="Rejimni tanlang">
+        <button type="button" class="setting-pill is-active" data-set-theme="light" aria-pressed="true">☀ Yorug‘</button>
+        <button type="button" class="setting-pill" data-set-theme="dark" aria-pressed="false">☾ Tungi</button>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <div class="setting-label-row">
+        <span class="setting-label">Asosiy rang palitrasi</span>
+        <span class="setting-color-value" data-accent-hex>#059669</span>
+      </div>
+      <div class="color-swatch-grid" role="group" aria-label="Asosiy rangni tanlang">
+        <button type="button" class="color-swatch is-active" data-accent-color="#059669" style="--swatch:#059669" title="Zumrad yashil" aria-label="Zumrad yashil" aria-pressed="true"></button>
+        <button type="button" class="color-swatch" data-accent-color="#2563EB" style="--swatch:#2563EB" title="Tibbiy ko‘k" aria-label="Tibbiy ko‘k" aria-pressed="false"></button>
+        <button type="button" class="color-swatch" data-accent-color="#0284C7" style="--swatch:#0284C7" title="Moviy-osmon" aria-label="Moviy-osmon" aria-pressed="false"></button>
+        <button type="button" class="color-swatch" data-accent-color="#7C3AED" style="--swatch:#7C3AED" title="Binafsha" aria-label="Binafsha" aria-pressed="false"></button>
+        <button type="button" class="color-swatch" data-accent-color="#DB2777" style="--swatch:#DB2777" title="Pushti-gul" aria-label="Pushti-gul" aria-pressed="false"></button>
+        <button type="button" class="color-swatch" data-accent-color="#E11D48" style="--swatch:#E11D48" title="Qizil-marjon" aria-label="Qizil-marjon" aria-pressed="false"></button>
+        <button type="button" class="color-swatch" data-accent-color="#EA580C" style="--swatch:#EA580C" title="To‘q sariq" aria-label="To‘q sariq" aria-pressed="false"></button>
+        <button type="button" class="color-swatch" data-accent-color="#D97706" style="--swatch:#D97706" title="Oltin-sariq" aria-label="Oltin-sariq" aria-pressed="false"></button>
+        <button type="button" class="color-swatch" data-accent-color="#0D9488" style="--swatch:#0D9488" title="Firuza" aria-label="Firuza" aria-pressed="false"></button>
+        <button type="button" class="color-swatch" data-accent-color="#1E293B" style="--swatch:#1E293B" title="Qora-grafit" aria-label="Qora-grafit" aria-pressed="false"></button>
+      </div>
+      <label class="custom-color-row" for="setting-custom-color">
+        <span>Ixtiyoriy rang tanlash</span>
+        <span class="custom-color-input-wrap">
+          <input type="color" id="setting-custom-color" value="#059669" data-custom-color-picker aria-label="Ixtiyoriy asosiy rang">
+        </span>
+      </label>
+    </div>
+
+    <div class="setting-group">
+      <span class="setting-label">Matn o‘lchami</span>
+      <div class="setting-segmented" role="group" aria-label="Matn o‘lchamini tanlang">
+        <button type="button" class="setting-pill is-active" data-set-text-size="normal" aria-pressed="true">Oddiy</button>
+        <button type="button" class="setting-pill" data-set-text-size="large" aria-pressed="false">Katta</button>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <span class="setting-label">Animatsiya tezligi</span>
+      <div class="setting-segmented" role="group" aria-label="Animatsiya tezligini tanlang">
+        <button type="button" class="setting-pill is-active" data-set-motion="normal" aria-pressed="true">Normal</button>
+        <button type="button" class="setting-pill" data-set-motion="intense" aria-pressed="false">Kuchli 3D</button>
+      </div>
+    </div>
+  </aside>
+
+  <button class="settings-toggle" type="button" data-settings-toggle
+          aria-controls="site-settings" aria-expanded="false">⚙️ Sozlamalar</button>
+
   <script src="{% static 'clinic/js/app.js' %}" defer></script>
   {% block scripts %}{% endblock %}
 </body>

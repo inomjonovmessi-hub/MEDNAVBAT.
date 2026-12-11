@@ -1,8 +1,231 @@
 (function () {
   "use strict";
 
-  var glow = document.querySelector(".cursor-glow");
+  var root = document.documentElement;
+  document.body.classList.toggle("has-hero-page", Boolean(document.querySelector(".hero-enterprise")));
+  var settingsPanel = document.querySelector("[data-settings-panel]");
+  var settingsToggle = document.querySelector("[data-settings-toggle]");
+  var settingsClose = document.querySelector("[data-settings-close]");
 
+  /* --------------------------------------------------------
+     1. Color & Settings Engine (Theme, 10+ Colors, Size, 3D)
+     -------------------------------------------------------- */
+  function normalizeHex(hex) {
+    if (!hex || typeof hex !== "string") return "#059669";
+    var clean = hex.trim();
+    if (/^#[0-9a-fA-F]{6}$/.test(clean)) return clean.toUpperCase();
+    if (/^#[0-9a-fA-F]{3}$/.test(clean)) {
+      return (
+        "#" +
+        clean[1] + clean[1] +
+        clean[2] + clean[2] +
+        clean[3] + clean[3]
+      ).toUpperCase();
+    }
+    return "#059669";
+  }
+
+  function hexToRgb(hex) {
+    var clean = normalizeHex(hex).slice(1);
+    return {
+      r: parseInt(clean.slice(0, 2), 16),
+      g: parseInt(clean.slice(2, 4), 16),
+      b: parseInt(clean.slice(4, 6), 16)
+    };
+  }
+
+  function rgbToHex(r, g, b) {
+    function clamp(n) {
+      return Math.max(0, Math.min(255, Math.round(n)));
+    }
+    return (
+      "#" +
+      [clamp(r), clamp(g), clamp(b)]
+        .map(function (v) {
+          var s = v.toString(16);
+          return s.length === 1 ? "0" + s : s;
+        })
+        .join("")
+        .toUpperCase()
+    );
+  }
+
+  function mixHex(hexA, hexB, weightB) {
+    var a = hexToRgb(hexA);
+    var b = hexToRgb(hexB);
+    return rgbToHex(
+      a.r * (1 - weightB) + b.r * weightB,
+      a.g * (1 - weightB) + b.g * weightB,
+      a.b * (1 - weightB) + b.b * weightB
+    );
+  }
+
+  function updateAccentPalette(rawHex) {
+    var hex = normalizeHex(rawHex);
+    var rgb = hexToRgb(hex);
+    var hoverHex = mixHex(hex, "#000000", 0.18);
+    var softHex = mixHex(hex, "#FFFFFF", 0.90);
+    var lightTint = hex === "#059669" ? "#34D399" : mixHex(hex, "#FFFFFF", 0.42);
+    var svgLightTint = mixHex(hex, "#FFFFFF", 0.62);
+
+    root.style.setProperty("--primary-color", hex);
+    root.style.setProperty("--primary", hex);
+    root.style.setProperty("--primary-hover", hoverHex);
+    root.style.setProperty("--primary-light", lightTint);
+    root.style.setProperty("--primary-rgb", rgb.r + ", " + rgb.g + ", " + rgb.b);
+    root.style.setProperty("--accent-soft", softHex);
+
+    // Sync SVG medical sprite gradient if present
+    var emeraldGrad = document.getElementById("medical-emerald");
+    if (emeraldGrad) {
+      var stops = emeraldGrad.querySelectorAll("stop");
+      if (stops.length >= 3) {
+        stops[0].setAttribute("stop-color", svgLightTint);
+        stops[1].setAttribute("stop-color", hex);
+        stops[2].setAttribute("stop-color", hoverHex);
+      }
+    }
+
+    if (settingsPanel) {
+      var hexLabel = settingsPanel.querySelector("[data-accent-hex]");
+      if (hexLabel) hexLabel.textContent = hex;
+
+      var picker = settingsPanel.querySelector("[data-custom-color-picker]");
+      if (picker && picker.value.toUpperCase() !== hex) {
+        picker.value = hex;
+      }
+
+      settingsPanel.querySelectorAll("[data-accent-color]").forEach(function (btn) {
+        var isMatch = normalizeHex(btn.dataset.accentColor) === hex;
+        btn.classList.toggle("is-active", isMatch);
+        btn.setAttribute("aria-pressed", isMatch ? "true" : "false");
+      });
+    }
+
+    try {
+      window.localStorage.setItem("mednavbat-accent-color", hex);
+    } catch (e) {}
+  }
+
+  function applySegmentedSetting(attrName, storageKey, buttonsAttr, value, allowed) {
+    var finalValue = allowed.indexOf(value) !== -1 ? value : allowed[0];
+    root.dataset[attrName] = finalValue;
+    try {
+      window.localStorage.setItem(storageKey, finalValue);
+    } catch (e) {}
+
+    if (settingsPanel) {
+      settingsPanel.querySelectorAll("[" + buttonsAttr + "]").forEach(function (btn) {
+        var active = btn.getAttribute(buttonsAttr) === finalValue;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+    }
+  }
+
+  function getSaved(key, fallback) {
+    try {
+      return window.localStorage.getItem(key) || fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  // Initialize persisted settings (also migrate legacy emerald/blue/violet keys if present)
+  var legacyMap = { emerald: "#059669", blue: "#2563EB", violet: "#7C3AED" };
+  var savedAccent = getSaved("mednavbat-accent-color", "");
+  if (!savedAccent) {
+    var legacyAccent = getSaved("mednavbat-accent", "emerald");
+    savedAccent = legacyMap[legacyAccent] || "#059669";
+  }
+  updateAccentPalette(savedAccent);
+
+  applySegmentedSetting(
+    "theme",
+    "mednavbat-theme",
+    "data-set-theme",
+    getSaved("mednavbat-theme", "light"),
+    ["light", "dark"]
+  );
+  applySegmentedSetting(
+    "textSize",
+    "mednavbat-text-size",
+    "data-set-text-size",
+    getSaved("mednavbat-text-size", "normal"),
+    ["normal", "large"]
+  );
+  applySegmentedSetting(
+    "motion",
+    "mednavbat-motion",
+    "data-set-motion",
+    getSaved("mednavbat-motion", "normal"),
+    ["normal", "intense"]
+  );
+
+  if (settingsPanel) {
+    settingsPanel.querySelectorAll("[data-accent-color]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        updateAccentPalette(btn.dataset.accentColor);
+      });
+    });
+
+    var customPicker = settingsPanel.querySelector("[data-custom-color-picker]");
+    if (customPicker) {
+      customPicker.addEventListener("input", function () {
+        updateAccentPalette(customPicker.value);
+      });
+      customPicker.addEventListener("change", function () {
+        updateAccentPalette(customPicker.value);
+      });
+    }
+
+    settingsPanel.querySelectorAll("[data-set-theme]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        applySegmentedSetting("theme", "mednavbat-theme", "data-set-theme", btn.dataset.setTheme, ["light", "dark"]);
+      });
+    });
+
+    settingsPanel.querySelectorAll("[data-set-text-size]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        applySegmentedSetting("textSize", "mednavbat-text-size", "data-set-text-size", btn.dataset.setTextSize, ["normal", "large"]);
+      });
+    });
+
+    settingsPanel.querySelectorAll("[data-set-motion]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        applySegmentedSetting("motion", "mednavbat-motion", "data-set-motion", btn.dataset.setMotion, ["normal", "intense"]);
+      });
+    });
+  }
+
+  function setSettingsOpen(open) {
+    if (!settingsPanel || !settingsToggle) return;
+    settingsPanel.hidden = !open;
+    settingsToggle.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+
+  if (settingsPanel && settingsToggle) {
+    settingsToggle.addEventListener("click", function () {
+      var isOpen = settingsToggle.getAttribute("aria-expanded") === "true";
+      setSettingsOpen(!isOpen);
+    });
+    if (settingsClose) {
+      settingsClose.addEventListener("click", function () {
+        setSettingsOpen(false);
+        settingsToggle.focus();
+      });
+    }
+    document.addEventListener("keydown", function (event) {
+      if (event.key !== "Escape" || settingsPanel.hidden) return;
+      setSettingsOpen(false);
+      settingsToggle.focus();
+    });
+  }
+
+  /* --------------------------------------------------------
+     2. Cursor Ambient Glow
+     -------------------------------------------------------- */
+  var glow = document.querySelector(".cursor-glow");
   if (glow && window.matchMedia("(pointer: fine)").matches) {
     glow.classList.add("is-visible");
     var targetX = -200;
@@ -32,12 +255,13 @@
     }
   }
 
+  /* --------------------------------------------------------
+     3. Hero Video Switcher
+     -------------------------------------------------------- */
   var videoStage = document.querySelector("[data-hero-video-stage]");
   if (videoStage) {
     var videoBuffers = Array.prototype.slice.call(videoStage.querySelectorAll("[data-hero-video]"));
-    var videoButtons = Array.prototype.slice.call(
-      document.querySelectorAll("[data-hero-video-index]")
-    );
+    var videoButtons = Array.prototype.slice.call(document.querySelectorAll("[data-hero-video-index]"));
     var videoPlaylist = [
       {
         src: "https://videos.pexels.com/video-files/7088463/7088463-hd_1920_1080_25fps.mp4",
@@ -66,7 +290,10 @@
     function setActiveVideoButton(index) {
       videoButtons.forEach(function (button) {
         var active = Number(button.dataset.heroVideoIndex) === index;
+        button.classList.add("is-restarting");
         button.setAttribute("aria-pressed", active ? "true" : "false");
+        void button.offsetWidth;
+        button.classList.remove("is-restarting");
       });
     }
 
@@ -125,13 +352,9 @@
         if (token !== transitionToken) return;
         if (failedClips[index]) {
           var fallbackIndex = findNextVideoIndex(index);
-          if (fallbackIndex === null) {
-            showVideoFallback();
-          } else if (fallbackIndex === activeClipIndex) {
-            scheduleVideoTransition();
-          } else {
-            switchVideoTo(fallbackIndex);
-          }
+          if (fallbackIndex === null) showVideoFallback();
+          else if (fallbackIndex === activeClipIndex) scheduleVideoTransition();
+          else switchVideoTo(fallbackIndex);
           return;
         }
         if (nextVideo.readyState >= 2) {
@@ -165,13 +388,9 @@
         if (attempt >= 600) {
           failedClips[index] = true;
           var followingIndex = findNextVideoIndex(activeClipIndex);
-          if (followingIndex === null) {
-            showVideoFallback();
-          } else if (followingIndex === activeClipIndex) {
-            scheduleVideoTransition();
-          } else {
-            switchVideoTo(followingIndex);
-          }
+          if (followingIndex === null) showVideoFallback();
+          else if (followingIndex === activeClipIndex) scheduleVideoTransition();
+          else switchVideoTo(followingIndex);
           return;
         }
         window.setTimeout(function () {
@@ -191,11 +410,8 @@
         failedClips[failedIndex] = true;
         if (video === videoBuffers[activeBufferIndex]) {
           var nextIndex = findNextVideoIndex(activeClipIndex);
-          if (nextIndex === null) {
-            showVideoFallback();
-          } else {
-            switchVideoTo(nextIndex);
-          }
+          if (nextIndex === null) showVideoFallback();
+          else switchVideoTo(nextIndex);
         } else {
           var replacementIndex = findNextVideoIndex(activeClipIndex);
           if (replacementIndex !== null && replacementIndex !== failedIndex) {
@@ -223,102 +439,210 @@
     }
   }
 
+  /* --------------------------------------------------------
+     4. Quick Search Chips (Spring fill & active theme state)
+     -------------------------------------------------------- */
   var complaintInput = document.getElementById("complaint");
   var searchForm = complaintInput && complaintInput.form;
-  document.querySelectorAll("[data-search-query]").forEach(function (chip) {
+  var quickChips = Array.prototype.slice.call(document.querySelectorAll("[data-search-query]"));
+
+  function syncActiveChip(currentValue) {
+    var normalized = (currentValue || "").trim().toLowerCase();
+    quickChips.forEach(function (chip) {
+      var match = normalized && chip.dataset.searchQuery.trim().toLowerCase() === normalized;
+      chip.classList.toggle("is-active", Boolean(match));
+      chip.setAttribute("aria-pressed", match ? "true" : "false");
+    });
+  }
+
+  if (complaintInput) {
+    syncActiveChip(complaintInput.value);
+    complaintInput.addEventListener("input", function () {
+      syncActiveChip(complaintInput.value);
+    });
+  }
+
+  quickChips.forEach(function (chip) {
     chip.addEventListener("click", function () {
-      if (!complaintInput || !searchForm) return;
+      if (!complaintInput) return;
+      chip.classList.add("is-pressing");
+      window.setTimeout(function () {
+        chip.classList.remove("is-pressing");
+      }, 170);
+
       complaintInput.value = chip.dataset.searchQuery;
-      if (typeof searchForm.requestSubmit === "function") {
-        searchForm.requestSubmit();
-      } else {
-        searchForm.submit();
+      syncActiveChip(complaintInput.value);
+      complaintInput.focus();
+    });
+  });
+
+  /* --------------------------------------------------------
+     5. Realistic 3D Tilt + Glossy Glare + Press Spring + Ripple
+     -------------------------------------------------------- */
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var finePointer = window.matchMedia("(pointer: fine)").matches;
+
+  function ensureFxLayer(card) {
+    var layer = card.querySelector(".card-fx-layer");
+    if (!layer) {
+      layer = document.createElement("span");
+      layer.className = "card-fx-layer";
+      layer.setAttribute("aria-hidden", "true");
+      var glare = document.createElement("span");
+      glare.className = "card-glare";
+      layer.appendChild(glare);
+      card.insertBefore(layer, card.firstChild);
+    }
+    return layer;
+  }
+
+  function attach3DCard(card, baseTiltDeg, baseScale, options) {
+    var opts = options || {};
+    if (!opts.skipCardClass) card.classList.add("card-3d");
+    var fxLayer = ensureFxLayer(card);
+
+    if (finePointer && !reduceMotion) {
+      var rafId = null;
+      var lastEvent = null;
+
+      function applyTilt() {
+        rafId = null;
+        if (!lastEvent) return;
+        var rect = card.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        var x = Math.max(0, Math.min(1, (lastEvent.clientX - rect.left) / rect.width));
+        var y = Math.max(0, Math.min(1, (lastEvent.clientY - rect.top) / rect.height));
+        var multiplier = root.dataset.motion === "intense" ? 1.45 : 1;
+        var maxDeg = baseTiltDeg * multiplier;
+        var tiltX = ((0.5 - y) * 2 * maxDeg).toFixed(2);
+        var tiltY = ((x - 0.5) * 2 * maxDeg).toFixed(2);
+
+        card.classList.add("is-tilting");
+        card.style.setProperty("--tilt-x", tiltX + "deg");
+        card.style.setProperty("--tilt-y", tiltY + "deg");
+        if (baseScale !== 1) card.style.setProperty("--card-scale", String(baseScale));
+        card.style.setProperty("--glare-x", (x * 100).toFixed(1) + "%");
+        card.style.setProperty("--glare-y", (y * 100).toFixed(1) + "%");
+        card.style.setProperty("--glare-opacity", "1");
       }
-    });
-  });
 
-  document.querySelectorAll("[data-specialty-tilt]").forEach(function (card) {
-    if (!window.matchMedia("(pointer: fine)").matches) return;
-    card.addEventListener("pointermove", function (event) {
-      var bounds = card.getBoundingClientRect();
-      var horizontal = (event.clientX - bounds.left) / bounds.width;
-      var vertical = (event.clientY - bounds.top) / bounds.height;
-      card.style.setProperty("--tilt-x", ((0.5 - vertical) * 7).toFixed(2) + "deg");
-      card.style.setProperty("--tilt-y", ((horizontal - 0.5) * 8).toFixed(2) + "deg");
-    });
-    card.addEventListener("pointerleave", function () {
-      card.style.removeProperty("--tilt-x");
-      card.style.removeProperty("--tilt-y");
-    });
-  });
-
-  if (window.matchMedia("(pointer: fine)").matches) {
-    document.querySelectorAll(
-      ".popular-specialty-card, .queue-glass-card, .search-glass, .doctor-card-premium, " +
-      ".process-step, .remedy-preview-card, .digital-bento-card, .diagnostic-note, " +
-      ".first-aid-card, .recommended-doctor-card"
-    ).forEach(function (card) {
-      card.classList.add("spotlight-card");
       card.addEventListener("pointermove", function (event) {
-        var bounds = card.getBoundingClientRect();
-        card.style.setProperty("--spot-x", ((event.clientX - bounds.left) / bounds.width * 100).toFixed(1) + "%");
-        card.style.setProperty("--spot-y", ((event.clientY - bounds.top) / bounds.height * 100).toFixed(1) + "%");
+        lastEvent = event;
+        if (!rafId) rafId = window.requestAnimationFrame(applyTilt);
       });
-      card.addEventListener("pointerleave", function () {
-        card.style.removeProperty("--spot-x");
-        card.style.removeProperty("--spot-y");
+
+      function resetTilt() {
+        lastEvent = null;
+        if (rafId) {
+          window.cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        card.classList.remove("is-tilting", "is-pressed");
+        card.style.removeProperty("--tilt-x");
+        card.style.removeProperty("--tilt-y");
+        card.style.removeProperty("--card-scale");
+        card.style.setProperty("--glare-opacity", "0");
+      }
+
+      card.addEventListener("pointerleave", resetTilt);
+      card.addEventListener("pointercancel", resetTilt);
+    }
+
+    if (!opts.skipPress) {
+      card.addEventListener("pointerdown", function (event) {
+        card.classList.add("is-pressed");
+        if (reduceMotion) return;
+
+        var rect = card.getBoundingClientRect();
+        var ripple = document.createElement("span");
+        var diameter = Math.max(rect.width, rect.height) * 1.15;
+        ripple.className = "card-ripple";
+        ripple.style.width = diameter + "px";
+        ripple.style.height = diameter + "px";
+        ripple.style.left = event.clientX - rect.left - diameter / 2 + "px";
+        ripple.style.top = event.clientY - rect.top - diameter / 2 + "px";
+
+        var prev = fxLayer.querySelector(".card-ripple");
+        if (prev) prev.remove();
+        fxLayer.appendChild(ripple);
+        ripple.addEventListener("animationend", function () {
+          ripple.remove();
+        });
       });
+
+      card.addEventListener("pointerup", function () {
+        card.classList.remove("is-pressed");
+      });
+    }
+  }
+
+  document.querySelectorAll(".search-panel.search-glass").forEach(function (card) {
+    attach3DCard(card, 3.2, 1, { skipCardClass: true, skipPress: true });
+  });
+
+  document.querySelectorAll(
+    ".popular-specialty-card, .digital-bento-card, .remedy-preview-card, .process-step, " +
+    ".legend-card, .first-aid-card, .recommended-doctor-card, .diagnostic-note"
+  ).forEach(function (card) {
+    attach3DCard(card, 11, 1.03);
+  });
+
+  document.querySelectorAll(".doctor-card-premium").forEach(function (card) {
+    attach3DCard(card, 4.5, 1.01);
+  });
+
+  /* --------------------------------------------------------
+     6. Staggered Scroll Reveal
+     -------------------------------------------------------- */
+  if (!reduceMotion && "IntersectionObserver" in window) {
+    var revealContainers = document.querySelectorAll(
+      ".popular-specialty-grid, .digital-bento-grid, .remedy-preview-grid, " +
+      ".process-grid, .doctor-grid, .symptom-results"
+    );
+    var revealTargets = [];
+
+    revealContainers.forEach(function (container) {
+      Array.prototype.forEach.call(container.children, function (child, idx) {
+        child.classList.add("motion-reveal");
+        child.style.setProperty("--reveal-delay", Math.min(idx, 7) * 65 + "ms");
+        revealTargets.push(child);
+      });
+    });
+
+    document.querySelectorAll(".diagnostic-note, .doctor-marquee").forEach(function (el) {
+      el.classList.add("motion-reveal");
+      el.style.setProperty("--reveal-delay", "60ms");
+      revealTargets.push(el);
+    });
+
+    var revealObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-revealed");
+        revealObserver.unobserve(entry.target);
+      });
+    }, { threshold: 0.08, rootMargin: "0px 0px -20px 0px" });
+
+    revealTargets.forEach(function (target) {
+      revealObserver.observe(target);
     });
   }
 
-  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    var revealTargets = document.querySelectorAll(
-      ".popular-specialties, .popular-specialty-card, .symptom-results, .first-aid-card, " +
-      ".recommended-doctor-card, .remedy-preview-card, .process-step, .queue-glass-card, " +
-      ".digital-services-section, .digital-bento-card, .diagnostic-note, .remedy-directory, " +
-      ".section-block, .doctor-card-premium, .doctor-marquee"
-    );
-    if ("IntersectionObserver" in window) {
-      var revealObserver = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-          if (!entry.isIntersecting) return;
-          entry.target.classList.add("is-revealed");
-          revealObserver.unobserve(entry.target);
-        });
-      }, {threshold: 0.12, rootMargin: "0px 0px -24px 0px"});
-      Array.prototype.forEach.call(revealTargets, function (target, index) {
-        target.classList.add("motion-reveal");
-        target.style.setProperty("--reveal-delay", Math.min(index % 8, 5) * 70 + "ms");
-        revealObserver.observe(target);
-      });
-    }
-
-    if (window.matchMedia("(pointer: fine)").matches) {
-      document.querySelectorAll(".remedy-preview-card, .process-step").forEach(function (card) {
-        card.addEventListener("pointermove", function (event) {
-          var bounds = card.getBoundingClientRect();
-          var horizontal = (event.clientX - bounds.left) / bounds.width;
-          var vertical = (event.clientY - bounds.top) / bounds.height;
-          card.style.setProperty("--tilt-x", ((0.5 - vertical) * 5).toFixed(2) + "deg");
-          card.style.setProperty("--tilt-y", ((horizontal - 0.5) * 6).toFixed(2) + "deg");
-        });
-        card.addEventListener("pointerleave", function () {
-          card.style.removeProperty("--tilt-x");
-          card.style.removeProperty("--tilt-y");
-        });
-      });
-    }
-  }
-
+  /* --------------------------------------------------------
+     7. Sticky Header
+     -------------------------------------------------------- */
   var siteHeader = document.querySelector("[data-site-header]");
   if (siteHeader) {
     var updateHeader = function () {
       siteHeader.classList.toggle("is-scrolled", window.scrollY > 24);
     };
     updateHeader();
-    window.addEventListener("scroll", updateHeader, {passive: true});
+    window.addEventListener("scroll", updateHeader, { passive: true });
   }
 
+  /* --------------------------------------------------------
+     8. 7-Day Doctor Schedule Widget
+     -------------------------------------------------------- */
   document.querySelectorAll("[data-doctor-schedule]").forEach(function (widget) {
     var dateButtons = Array.prototype.slice.call(widget.querySelectorAll("[data-schedule-date]"));
     var slotContainer = widget.querySelector("[data-schedule-slots]");
@@ -412,11 +736,11 @@
       });
 
       if (dateButton.dataset.isWorking !== "true") {
-        renderSlots({is_working_day: false, day_full: false, slots: [], all_slots: []}, dateButton);
+        renderSlots({ is_working_day: false, day_full: false, slots: [], all_slots: [] }, dateButton);
         return;
       }
       if (dateButton.dataset.dayFull === "true") {
-        renderSlots({is_working_day: true, day_full: true, slots: [], all_slots: []}, dateButton);
+        renderSlots({ is_working_day: true, day_full: true, slots: [], all_slots: [] }, dateButton);
         return;
       }
 
@@ -424,7 +748,7 @@
       slotContainer.replaceChildren();
       pendingSchedule = new AbortController();
       fetch(widget.dataset.scheduleUrl + "?date=" + encodeURIComponent(selectedDate), {
-        headers: {"X-Requested-With": "XMLHttpRequest"},
+        headers: { "X-Requested-With": "XMLHttpRequest" },
         cache: "no-store",
         signal: pendingSchedule.signal
       })
@@ -470,6 +794,9 @@
     if (initialDate) loadSchedule(initialDate);
   });
 
+  /* --------------------------------------------------------
+     9. Live Symptom Suggestions
+     -------------------------------------------------------- */
   var liveSearch = document.querySelector(".live-search");
   if (liveSearch && complaintInput && searchForm) {
     var suggestionsBox = document.getElementById("live-suggestions");
@@ -488,11 +815,19 @@
     function chooseSuggestion(query) {
       complaintInput.value = query;
       closeSuggestions();
-      if (typeof searchForm.requestSubmit === "function") {
-        searchForm.requestSubmit();
-      } else {
-        searchForm.submit();
-      }
+      if (typeof searchForm.requestSubmit === "function") searchForm.requestSubmit();
+      else searchForm.submit();
+    }
+
+    function setActiveSuggestion(index) {
+      var options = suggestionsBox.querySelectorAll(".live-suggestion");
+      if (!options.length) return;
+      activeSuggestionIndex = (index + options.length) % options.length;
+      options.forEach(function (option, optionIndex) {
+        var active = optionIndex === activeSuggestionIndex;
+        option.setAttribute("aria-selected", active ? "true" : "false");
+        if (active) option.scrollIntoView({ block: "nearest" });
+      });
     }
 
     function renderSuggestions(suggestions) {
@@ -525,17 +860,6 @@
       activeSuggestionIndex = -1;
     }
 
-    function setActiveSuggestion(index) {
-      var options = suggestionsBox.querySelectorAll(".live-suggestion");
-      if (!options.length) return;
-      activeSuggestionIndex = (index + options.length) % options.length;
-      options.forEach(function (option, optionIndex) {
-        var active = optionIndex === activeSuggestionIndex;
-        option.setAttribute("aria-selected", active ? "true" : "false");
-        if (active) option.scrollIntoView({block: "nearest"});
-      });
-    }
-
     complaintInput.addEventListener("input", function () {
       window.clearTimeout(suggestionTimer);
       if (pendingSuggestions) pendingSuggestions.abort();
@@ -547,7 +871,7 @@
       suggestionTimer = window.setTimeout(function () {
         pendingSuggestions = new AbortController();
         fetch(liveSearch.dataset.suggestionsUrl + "?q=" + encodeURIComponent(complaintInput.value), {
-          headers: {"X-Requested-With": "XMLHttpRequest"},
+          headers: { "X-Requested-With": "XMLHttpRequest" },
           signal: pendingSuggestions.signal
         })
           .then(function (response) {
@@ -588,6 +912,9 @@
     });
   }
 
+  /* --------------------------------------------------------
+     10. Modals, Slot Selects & QR Ticket Scanner
+     -------------------------------------------------------- */
   document.querySelectorAll("[data-open-dialog]").forEach(function (button) {
     button.addEventListener("click", function () {
       var dialog = document.getElementById(button.dataset.openDialog);
@@ -611,7 +938,7 @@
       timeSelect.innerHTML = '<option value="">Yuklanmoqda...</option>';
       if (hint) hint.textContent = "Bo‘sh vaqtlar tekshirilmoqda...";
       fetch(form.dataset.slotsUrl + "?date=" + encodeURIComponent(dateInput.value), {
-        headers: {"X-Requested-With": "XMLHttpRequest"}
+        headers: { "X-Requested-With": "XMLHttpRequest" }
       })
         .then(function (response) {
           if (!response.ok) throw new Error("Vaqtlarni olib bo‘lmadi.");
@@ -644,58 +971,6 @@
       if (dateInput.value && !timeSelect.value) loadSlots();
     }
   });
-
-  var queueCard = document.querySelector("[data-live-queue-url]");
-  if (queueCard) {
-    var currentId = document.getElementById("queue-current");
-    var currentDoctor = document.getElementById("queue-current-doctor");
-    var currentDetails = document.getElementById("queue-current-details");
-    var nextId = document.getElementById("queue-next");
-    var nextDoctor = document.getElementById("queue-next-doctor");
-    var updatedAt = document.getElementById("queue-updated");
-
-    function refreshLiveQueue() {
-      fetch(queueCard.dataset.liveQueueUrl, {
-        headers: {"X-Requested-With": "XMLHttpRequest"},
-        cache: "no-store"
-      })
-        .then(function (response) {
-          if (!response.ok) throw new Error("Navbat ma'lumotini olib bo'lmadi.");
-          return response.json();
-        })
-        .then(function (data) {
-          currentId.textContent = data.current ? data.current.queue_id : "—";
-          currentDoctor.textContent = data.current ? data.current.doctor : "Hozir qabulda bemor yo‘q";
-          currentDetails.textContent = data.current
-            ? data.current.specialty + " · " + data.current.clinic
-            : "Klinika va mutaxassis navbati jonli yangilanadi";
-          nextId.textContent = data.next ? data.next.queue_id : "—";
-          nextDoctor.textContent = data.next
-            ? data.next.doctor + " · " + data.next.time
-            : "Bugun navbat kutilmayapti";
-          if (Array.isArray(data.regions)) {
-            data.regions.forEach(function (region) {
-              Array.prototype.forEach.call(
-                queueCard.querySelectorAll("[data-region-stat]"),
-                function (regionCard) {
-                  if (regionCard.dataset.regionStat !== region.region) return;
-                  regionCard.querySelector("[data-region-doctors]").textContent = region.active_doctors;
-                  regionCard.querySelector("[data-region-appointments]").textContent = region.today_appointments;
-                }
-              );
-            });
-          }
-          updatedAt.textContent = data.updated_at;
-          queueCard.classList.remove("queue-stale");
-        })
-        .catch(function () {
-          queueCard.classList.add("queue-stale");
-          updatedAt.textContent = "aloqa tiklanmoqda";
-        });
-    }
-
-    window.setInterval(refreshLiveQueue, 30000);
-  }
 
   var ticketScanner = document.querySelector("[data-ticket-scanner]");
   if (ticketScanner) {
