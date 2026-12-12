@@ -499,11 +499,60 @@
   }
 
   /* --------------------------------------------------------
-     4. Quick Search Chips (Spring fill & active theme state)
+     4. Quick Search Chips & AI Scan / Smart Hint
      -------------------------------------------------------- */
   var complaintInput = document.getElementById("complaint");
   var searchForm = complaintInput && complaintInput.form;
   var quickChips = Array.prototype.slice.call(document.querySelectorAll("[data-search-query]"));
+  var aiInputWrap = document.querySelector("[data-ai-input-wrap]");
+  var aiHintBox = document.querySelector("[data-ai-hint]");
+  var aiHintSpecialty = document.querySelector("[data-ai-hint-specialty]");
+  var aiScanTimer = null;
+
+  var symptomSpecialtyRules = [
+    { keys: ["yurak", "yurag", "юрак", "bosim", "босим", "ko‘krak", "kokrak", "puls"], specialty: "Kardiolog" },
+    { keys: ["bosh", "бош", "migren", "мигрен", "uyqu", "asab", "асаб"], specialty: "Nevrolog" },
+    { keys: ["tish", "тиш", "milk", "милк", "jag‘", "jag"], specialty: "Stomatolog" },
+    { keys: ["bel", "бел", "bo‘g‘im", "bogim", "бўғим", "suyak", "суяк", "tizza", "тизза"], specialty: "Ortoped" },
+    { keys: ["isitma", "иситма", "shamollash", "шамоллаш", "tomoq", "томоқ", "yo‘tal", "yotal", "йўтал", "oshqozon", "ошқозон"], specialty: "Terapevt" },
+    { keys: ["bola", "бола", "farzand", "chaqaloq", "чақалоқ"], specialty: "Pediatr" },
+    { keys: ["ko‘z", "koz", "кўз", "ko‘rish"], specialty: "Oftalmolog" },
+    { keys: ["teri", "тери", "toshma", "тошма", "allergiya", "аллергия"], specialty: "Dermatolog" }
+  ];
+
+  function inferSpecialty(value) {
+    var lower = (value || "").trim().toLowerCase();
+    if (lower.length < 2) return null;
+    for (var i = 0; i < symptomSpecialtyRules.length; i += 1) {
+      var rule = symptomSpecialtyRules[i];
+      for (var j = 0; j < rule.keys.length; j += 1) {
+        if (lower.indexOf(rule.keys[j]) !== -1) return rule.specialty;
+      }
+    }
+    return null;
+  }
+
+  function triggerAiScanWave() {
+    if (!aiInputWrap) return;
+    aiInputWrap.classList.remove("is-analyzing");
+    void aiInputWrap.offsetWidth;
+    aiInputWrap.classList.add("is-analyzing");
+    window.clearTimeout(aiScanTimer);
+    aiScanTimer = window.setTimeout(function () {
+      aiInputWrap.classList.remove("is-analyzing");
+    }, 760);
+  }
+
+  function updateAiHint(specialtyName) {
+    if (!aiHintBox || !aiHintSpecialty) return;
+    if (!specialtyName) {
+      aiHintBox.hidden = true;
+      aiHintSpecialty.textContent = "";
+      return;
+    }
+    aiHintSpecialty.textContent = specialtyName;
+    aiHintBox.hidden = false;
+  }
 
   function syncActiveChip(currentValue) {
     var normalized = (currentValue || "").trim().toLowerCase();
@@ -516,8 +565,11 @@
 
   if (complaintInput) {
     syncActiveChip(complaintInput.value);
+    updateAiHint(inferSpecialty(complaintInput.value));
     complaintInput.addEventListener("input", function () {
       syncActiveChip(complaintInput.value);
+      triggerAiScanWave();
+      updateAiHint(inferSpecialty(complaintInput.value));
     });
   }
 
@@ -531,6 +583,8 @@
 
       complaintInput.value = chip.dataset.searchQuery;
       syncActiveChip(complaintInput.value);
+      triggerAiScanWave();
+      updateAiHint(inferSpecialty(complaintInput.value));
       complaintInput.focus();
     });
   });
@@ -641,7 +695,7 @@
   });
 
   document.querySelectorAll(
-    ".popular-specialty-card, .digital-bento-card, .remedy-preview-card, .process-step, " +
+    ".popular-specialty-card, .digital-bento-card, .remedy-preview-card, .how-bento-card, " +
     ".legend-card, .first-aid-card, .recommended-doctor-card, .diagnostic-note"
   ).forEach(function (card) {
     attach3DCard(card, 11, 1.03);
@@ -651,13 +705,35 @@
     attach3DCard(card, 4.5, 1.01);
   });
 
+  /* Physical Button Light Impulse on Primary Actions */
+  if (!reduceMotion) {
+    document.addEventListener("pointerdown", function (event) {
+      var btn = event.target.closest(".button-primary, .schedule-book");
+      if (!btn || btn.disabled) return;
+      var rect = btn.getBoundingClientRect();
+      var impulse = document.createElement("span");
+      var diameter = Math.max(rect.width, rect.height);
+      impulse.className = "btn-impulse";
+      impulse.style.width = diameter + "px";
+      impulse.style.height = diameter + "px";
+      impulse.style.left = event.clientX - rect.left - diameter / 2 + "px";
+      impulse.style.top = event.clientY - rect.top - diameter / 2 + "px";
+      var old = btn.querySelector(".btn-impulse");
+      if (old) old.remove();
+      btn.appendChild(impulse);
+      impulse.addEventListener("animationend", function () {
+        impulse.remove();
+      });
+    });
+  }
+
   /* --------------------------------------------------------
      6. Staggered Scroll Reveal
      -------------------------------------------------------- */
   if (!reduceMotion && "IntersectionObserver" in window) {
     var revealContainers = document.querySelectorAll(
       ".popular-specialty-grid, .digital-bento-grid, .remedy-preview-grid, " +
-      ".process-grid, .doctor-grid, .symptom-results"
+      ".how-bento-grid, .doctor-grid, .symptom-results"
     );
     var revealTargets = [];
 
@@ -689,16 +765,31 @@
   }
 
   /* --------------------------------------------------------
-     7. Sticky Header
+     7. Sticky Header & Top Scroll Progress Bar
      -------------------------------------------------------- */
   var siteHeader = document.querySelector("[data-site-header]");
-  if (siteHeader) {
-    var updateHeader = function () {
+  var scrollProgressBar = document.querySelector("[data-scroll-progress]");
+  var scrollTicking = false;
+
+  function updateScrollEffects() {
+    scrollTicking = false;
+    if (siteHeader) {
       siteHeader.classList.toggle("is-scrolled", window.scrollY > 24);
-    };
-    updateHeader();
-    window.addEventListener("scroll", updateHeader, { passive: true });
+    }
+    if (scrollProgressBar) {
+      var scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      var ratio = scrollable > 0 ? Math.max(0, Math.min(1, window.scrollY / scrollable)) : 0;
+      scrollProgressBar.style.setProperty("--scroll-progress", ratio.toFixed(4));
+    }
   }
+
+  updateScrollEffects();
+  window.addEventListener("scroll", function () {
+    if (!scrollTicking) {
+      scrollTicking = true;
+      window.requestAnimationFrame(updateScrollEffects);
+    }
+  }, { passive: true });
 
   /* --------------------------------------------------------
      8. 7-Day Doctor Schedule Widget
@@ -940,6 +1031,9 @@
           })
           .then(function (data) {
             renderSuggestions(data.suggestions);
+            if (Array.isArray(data.suggestions) && data.suggestions.length && data.suggestions[0].specialty) {
+              updateAiHint(data.suggestions[0].specialty);
+            }
           })
           .catch(function (error) {
             if (error.name === "AbortError") return;

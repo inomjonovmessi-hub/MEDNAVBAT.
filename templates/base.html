@@ -9,6 +9,11 @@
   <link rel="stylesheet" href="{% static 'clinic/css/style.css' %}">
 </head>
 <body>
+  <div class="scroll-progress-bar" data-scroll-progress aria-hidden="true"></div>
+  <div class="ambient-mesh-bg" aria-hidden="true">
+    <span class="ambient-blob ambient-blob-1"></span>
+    <span class="ambient-blob ambient-blob-2"></span>
+  </div>
   <div class="cursor-glow" aria-hidden="true"></div>
   <div class="emergency-banner">
     Shoshilinch holatlarda navbat kutmasdan 103 tez tibbiy yordamga murojaat qiling!
@@ -61,9 +66,64 @@
   </main>
 
   <footer class="site-footer">
-    <div class="container footer-content">
-      <span>MEDNAVBAT · Sog‘lig‘ingiz uchun qulay qadam</span>
-      <span>Shoshilinch holatlarda 103 ga qo‘ng‘iroq qiling.</span>
+    <div class="container footer-grid">
+      <div class="footer-brand-col">
+        <a class="brand footer-brand" href="{% url 'home' %}" aria-label="MEDNAVBAT bosh sahifa">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 36 36" focusable="false"><path d="M18 29S5 21.1 5 13.3a7 7 0 0 1 13-3.5 7 7 0 0 1 13 3.5C31 21.1 18 29 18 29Z"/><path d="M8.5 18h6l2-4 3.3 8 2.2-4H28"/></svg>
+          </span>
+          <span>MED<span class="brand-accent">NAVBAT</span></span>
+        </a>
+        <p class="footer-tagline">Andijon va Toshkent klinikalarida navbatsiz, shaffof va qulay raqamli tibbiy qabul portali.</p>
+        <div class="footer-emergency-pill">
+          <span class="emergency-dot" aria-hidden="true"></span>
+          <span>Shoshilinch holatlarda <strong>103</strong> tez tibbiy yordamga qo‘ng‘iroq qiling</span>
+        </div>
+      </div>
+
+      <div class="footer-col">
+        <h3>Bo‘limlar</h3>
+        <ul class="footer-links">
+          <li><a href="{% url 'home' %}#doctors">Shifokorlar ro‘yxati</a></li>
+          <li><a href="{% url 'remedy_catalog' %}">Kasalliklar va yordam</a></li>
+          <li><a href="{% url 'home' %}#diagnostics">Diagnostika va tahlillar</a></li>
+          <li><a href="{% url 'patient_appointments' %}">Mening qabullarim</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3>Hududiy markazlar</h3>
+        <ul class="footer-contacts">
+          <li><strong>Andijon shahri:</strong><span>Bobur shoh ko‘chasi · +998 (74) 220-01-03</span></li>
+          <li><strong>Toshkent shahri:</strong><span>Amir Temur shoh ko‘chasi · +998 (71) 200-01-03</span></li>
+          <li><strong>Ish vaqti:</strong><span>Dushanba–Shanba · 08:00 – 20:00 (Onlayn bron 24/7)</span></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3>Ijtimoiy tarmoqlar</h3>
+        <p class="footer-social-note">Yangiliklar va foydali tibbiy maslahatlarni kuzatib boring:</p>
+        <div class="footer-socials" aria-label="Ijtimoiy tarmoq havolalari">
+          <a class="social-pill" href="https://t.me" target="_blank" rel="noopener noreferrer" aria-label="Telegram">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4.5 3.6 11.3c-1.1.4-1.1 1.1-.2 1.4l4.4 1.4 1.7 5.2c.2.6.1.8.8.8.5 0 .8-.2 1.1-.5l2.1-2 4.3 3.2c.8.4 1.4.2 1.6-.7L22 5.7c.3-1.1-.4-1.6-1-1.2Z"/></svg>
+            <span>Telegram</span>
+          </a>
+          <a class="social-pill" href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1"/></svg>
+            <span>Instagram</span>
+          </a>
+          <a class="social-pill" href="https://youtube.com" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="m10 9.5 5 2.5-5 2.5Z"/></svg>
+            <span>YouTube</span>
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="container footer-content">
+        <span>© 2026 MEDNAVBAT · Sog‘lig‘ingiz uchun qulay qadam</span>
+        <span>Portal ma’lumotlari tashxis o‘rnini bosmaydi · Shoshilinch holatlarda 103 ga murojaat qiling.</span>
+      </div>
     </div>
   </footer>
 
